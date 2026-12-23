@@ -134,7 +134,8 @@ public:
         for (int i=0;i<6;i++) { Voice& x = v[i]; if (!x.on) continue; any = true;
             x.cf += (x.cvF-x.cf)*(1-std::exp(-dt/1.39e-3)); iab0[i] = x.iab;
             const double gT = 1/560.+1/(6.8e3+4.7e3)+1/100e3+2/470e3, vc = (x.cf/(11.5e3)+15/100e3+(TUNE-15*p.brilliance)/470e3)/gT;
-            x.iab = 2.41e-6*std::exp(-vc*36.481+x.dCut*p.variation*std::log(2.)/1200); x.I0 += (i0-x.I0)*.02;
+            x.iab = 2.41e-6*std::exp(-vc*36.481+x.dCut*p.variation*std::log(2.)/1200); { const double top = 4.0e-4, k = x.iab/top; if (k > .6) x.iab = top/std::pow(1+std::pow(k, -12.), 1/12.); } { // a whistle above 20 kHz cannot be heard, only its folded products: the feedback is held just under oscillation up there
+              const double k = x.iab/4.0e-4, cap = k < .6 ? 1. : 5.5e-7*std::pow(10., 2.15*(.95-std::min(k, .95)))*(1+1/Voice::BR)/2/(1/(Voice::BF+1)+1/Voice::BR); x.I0 += (std::min(i0, cap)-x.I0)*.02; }
             const double C = 22e-9, Rb = 100e3; x.vx += dt/C*((x.cvA-x.vx)/Rb-(x.vx-x.vb)/Rb); double old = x.vb, vb = old, kI = Voice::IS*(1/Voice::BF+x.rAvg/Voice::BR), q = dt/C;
             for (int k=0;k<5;k++) { double e = kI*std::exp(vb/VT), F = vb-old-q*((x.vx-vb)/Rb-e), D = 1+q*(1/Rb+e/VT), d = -F/D; d = std::min(d, .05); vb += d; if (std::fabs(d) < 1e-6) break; }
             x.vb = vb; X[i] = Voice::IS*std::exp(vb/VT)*(1+(x.dGain-1)*p.variation); x.rAvg = 0; opK[i] = 1-std::exp(-2*PI*3e6/(1+47e3/(VT/X[i]+32.5))*h);   // 4558 bandwidth over its noise gain
@@ -155,12 +156,16 @@ public:
                 const double I0 = x.I0, vtr = 1/(2*VT+1580*I0), ir = I0*th((.28205*x.e9-vs)*vtr);
                 double in = x.c110.run(vs*(1+100e3/6.8e3)-100e3*ir);
                 // four transconductor stages, resonance kept inside the solver
-                const double w = (iab0[i]+(x.iab-iab0[i])*f)*wi, dc = Voice::buf(x.u[3])-x.e9; double k1[4], k2[4], k3[4], k4[4], q[4], base = in+100e3*ir, xm = .5*(x.xin+base);
+                const double w = (iab0[i]+(x.iab-iab0[i])*f)*wi, dc = Voice::buf(x.u[3])-x.e9; double k1[4], k2[4], k3[4], k4[4], q[4], base = in+100e3*ir;
                 auto res = [&](double u3) { return -100e3*I0*th((.28205*(Voice::buf(u3)-dc)-vs)*vtr); };
-                x.deriv(x.u, x.xin+res(x.u[3]), w, k1); for (int j=0;j<4;j++) q[j] = x.u[j]+.5*h*k1[j];
-                x.deriv(q, xm+res(q[3]), w, k2); for (int j=0;j<4;j++) q[j] = x.u[j]+.5*h*k2[j];
-                x.deriv(q, xm+res(q[3]), w, k3); for (int j=0;j<4;j++) q[j] = x.u[j]+h*k3[j];
-                x.deriv(q, base+res(q[3]), w, k4); for (int j=0;j<4;j++) x.u[j] += h/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]);
+                // An open filter with high resonance is too fast for one step: it became unstable and gave noise. Two or three steps then, and
+                // the poles stop at 30 kHz, above hearing; further up the whistle itself would fold back into the audible range.
+                const double stiff = w*h*.157; const int parts = I0 < 1e-9 || stiff < .3 ? 1 : stiff < .7 ? 2 : 3; const double g = h/parts, x0 = x.xin, dx = (base-x0)/parts;
+                for (int m=0;m<parts;m++) { const double a0 = x0+dx*m, a1 = a0+dx, xm = .5*(a0+a1);
+                    x.deriv(x.u, a0+res(x.u[3]), w, k1); for (int j=0;j<4;j++) q[j] = x.u[j]+.5*g*k1[j];
+                    x.deriv(q, xm+res(q[3]), w, k2); for (int j=0;j<4;j++) q[j] = x.u[j]+.5*g*k2[j];
+                    x.deriv(q, xm+res(q[3]), w, k3); for (int j=0;j<4;j++) q[j] = x.u[j]+g*k3[j];
+                    x.deriv(q, a1+res(q[3]), w, k4); for (int j=0;j<4;j++) x.u[j] += g/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]); }
                 x.xin = base; x.e9 = x.c109.run(Voice::buf(x.u[3]));
                 // VCA: one transistor, base held by C103, 33 ohm source
                 double v1 = x.e9*.0147783, uu = v1, r = std::exp(-uu/VT); { double g = X[i]*r/VT, ii = X[i]*(1-r); uu -= (uu-v1+32.5*ii)/(1+32.5*g); r = std::exp(-uu/VT); }
