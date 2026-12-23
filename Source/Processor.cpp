@@ -7,7 +7,7 @@ static constexpr int CHUNK = 16;   // samples between control updates
 
 const char* const* Unit3PProcessor::order() {
     static const char* const o[] = { ids::range1, ids::wave1, ids::lfo1, ids::env1, ids::range2, ids::wave2, ids::cross, ids::tune2, ids::fine2, ids::lfo2, ids::env2, ids::dcoLfo, ids::dcoEnv, ids::dcoPol, ids::mix, ids::hpf, ids::cutoff, ids::reso, ids::vcfLfo, ids::vcfEnv, ids::vcfPol, ids::follow, ids::vcaMode, ids::level, ids::chorus, ids::lfoWave, ids::lfoDelay, ids::lfoRate, ids::attack, ids::decay, ids::sustain, ids::release,
-        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim };
+        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim, ids::chorusRate, ids::chord };
     static_assert(numElementsInArray(o) == COUNT && (int)P::Count == COUNT && (int)P::Volume == SOUND && SOUND+1 == unit3p::SEQ_LOCKS); return o; }
 
 APVTS::ParameterLayout Unit3PProcessor::layout() {
@@ -30,6 +30,9 @@ APVTS::ParameterLayout Unit3PProcessor::layout() {
     StringArray rates, pats; for (int i=0;i<7;i++) rates.add(unit3p::seqRate(i).name); for (int i=0;i<8;i++) pats.add(String::charToString((juce_wchar)('A'+i)));
     pick(ids::seqRun, "Sequencer", { "STOP", "START" }, 0); pick(ids::seqRate, "Sequencer Rate", rates, 4); pick(ids::seqPattern, "Pattern", pats, 0); knob(ids::seqSwing, "Swing", 50, 75, 50, 1, [](float v) { return String(roundToInt(v)) + "%"; }); knob(ids::seqGate, "Sequencer Gate", 5, 100, 75, 1, [](float v) { return String(roundToInt(v)) + "%"; }); pick(ids::seqSync, "Sequencer Sync", { "INTERNAL", "DAW" }, 1); knob(ids::seqBpm, "Internal Tempo", 30, 300, 120, 1, [](float v) { return String(roundToInt(v)) + " BPM"; });
     knob(ids::resoTrim, "Reso Trim", 0, 100, 27.1f, .1f, [](float v) { return std::abs(v-27.1f) < .06f ? String("SERVICE SETTING") : String(v, 1) + "%"; });
+    { NormalisableRange<float> r(.125f, 3.3333f); r.setSkewForCentre(1/2.2f);       // the original speed is in the middle
+      l.add(std::make_unique<AudioParameterFloat>(ParameterID { ids::chorusRate, 1 }, "Chorus Rate", r, 1/2.2f, AudioParameterFloatAttributes().withStringFromValueFunction([](float v, int) { return std::abs(1/v-2.2f) < .012f ? String("ORIGINAL 2.2 SEC") : String(1/v, 2) + " SEC"; }).withValueFromStringFunction([](const String& s) { return 1/jmax(.1f, s.retainCharacters("0123456789.").getFloatValue()); }))); }
+    pick(ids::chord, "Chord Memory", { "OFF", "ON" }, 0);
     return l;
 }
 Unit3PProcessor::Unit3PProcessor() : AudioProcessor(BusesProperties().withOutput("Output", AudioChannelSet::stereo(), true)), state(*this, nullptr, "UNIT3P", layout()), presets(*this) {
@@ -38,7 +41,7 @@ Unit3PProcessor::Unit3PProcessor() : AudioProcessor(BusesProperties().withOutput
 }
 bool Unit3PProcessor::isBusesLayoutSupported(const BusesLayout& b) const { auto o = b.getMainOutputChannelSet(); return o == AudioChannelSet::stereo() || o == AudioChannelSet::mono(); }
 void Unit3PProcessor::prepareToPlay(double sampleRate, int) {
-    rate = sampleRate; player.stop([](int) {}); locks = nullptr; down.reset(); kept.reset(); sent.fill(-1); pedal = false; started = true;
+    rate = sampleRate; player.stop([](int) {}); locks = nullptr; down.reset(); kept.reset(); sent.fill(-1); pedal = false; started = true; chordCount = 0; chordKey = -1; pressed.fill(0);
     { const ScopedLock l(seqLock); live = seq; liveVersion = seqVersion; } readControls(true); engine.prepare(sampleRate); setLatencySamples(engine.latency()); { const float v = raw[P::Volume]->load()/7.f; gain = .09f*v*v; } nextPpq = -1e9; }
 
 float Unit3PProcessor::value(int i) const { if (locks && i < SOUND) if (const float v = locks->lock[(size_t)i]; v >= 0) return params[(size_t)i]->convertFrom0to1(v); return raw[(size_t)i]->load(std::memory_order_relaxed); }
@@ -49,21 +52,47 @@ void Unit3PProcessor::readControls(bool jump) {
     p.dcoEnvInv = on(P::DcoPol); p.vcfEnvInv = on(P::VcfPol); p.vcaGate = on(P::VcaMode); p.chorus = on(P::Chorus); p.lfoWave = (int)g(P::LfoWave);
     to(p.tune2, g(P::Tune2)); to(p.fine2, g(P::Fine2)); to(p.dcoLfo, g(P::DcoLfo)*K); to(p.dcoEnv, g(P::DcoEnv)*K); to(p.mix, g(P::Mix)*K); to(p.hpf, g(P::Hpf)*K); to(p.cutoff, g(P::Cutoff)*K); to(p.reso, g(P::Reso)*K); to(p.vcfLfo, g(P::VcfLfo)*K); to(p.vcfEnv, g(P::VcfEnv)*K); to(p.follow, g(P::Follow)*K); to(p.level, g(P::Level)*K);
     p.lfoDelay = g(P::LfoDelay)*K; p.lfoRate = g(P::LfoRate)*K; p.attack = g(P::Attack)*K; p.decay = g(P::Decay)*K; to(p.sustain, g(P::Sustain)*K); p.release = g(P::Release)*K;
-    to(p.tuneCents, g(P::Tune)); to(p.brilliance, g(P::Brilliance)/5); to(p.resoTrim, g(P::ResoTrim)/100); static const double range[] = { 2, 4, 7 }; to(engine.bendCents, bendWheel.load()*range[jlimit(0, 2, (int)g(P::BendRange))]*100); to(engine.vibrato, modWheel.load());
+    to(p.tuneCents, g(P::Tune)); to(p.brilliance, g(P::Brilliance)/5); to(p.resoTrim, g(P::ResoTrim)/100); to(p.chorusHz, g(P::ChorusRate)); static const double range[] = { 2, 4, 7 }; to(engine.bendCents, bendWheel.load()*range[jlimit(0, 2, (int)g(P::BendRange))]*100); to(engine.vibrato, modWheel.load());
     if (lfoTrig) engine.triggerLfo();
     const bool h = on(P::Hold); if (holding && !h && !pedal) { for (int i=0;i<128;i++) if (kept[(size_t)i]) keyOff(i); kept.reset(); } holding = h;
 }
-void Unit3PProcessor::keyOn(int n) { const int out = jlimit(0, 127, n+roundToInt(raw[P::Transpose]->load())); if (sent[(size_t)n] >= 0) engine.noteOff(sent[(size_t)n]); sent[(size_t)n] = out; engine.noteOff(out); engine.noteOn(out);
+// ---------------------------------------------------------------- chord memory
+using Chord = Unit3PProcessor::ChordNotes;
+static uint64 packChord(const Chord& c) { uint64 b = 0; for (int i=0;i<c.size;i++) b |= (uint64)1 << i | (uint64)(c.note[(size_t)i]&127) << (6+7*i); return b; }
+static Chord unpackChord(uint64 b) { Chord v; for (int i=0;i<6;i++) if (b >> i & 1) v.push_back((int)(b >> (6+7*i) & 127)); return v; }
+String Unit3PProcessor::chordText() const { StringArray a; for (int o : unpackChord(chordBits)) a.add(String(o)); return a.joinIntoString(" "); }
+void Unit3PProcessor::setChordText(const String& t) { Chord v; for (auto& w : StringArray::fromTokens(t, " ", "")) if (w.isNotEmpty()) v.push_back(jlimit(0, 127, w.getIntValue())); chordBits = packChord(v); chordChanged = true; }
+String Unit3PProcessor::chordName() const {
+    std::vector<int> v; for (int o : unpackChord(chordBits)) if (std::find(v.begin(), v.end(), o%12) == v.end()) v.push_back(o%12); std::sort(v.begin(), v.end()); String k; for (int o : v) k << o << " ";
+    static const std::pair<const char*, const char*> names[] = { { "0 4 7 ", "MAJOR" }, { "0 3 7 ", "MINOR" }, { "0 3 7 10 ", "MINOR 7" }, { "0 2 3 7 10 ", "MINOR 9" }, { "0 2 3 7 ", "MINOR ADD 9" }, { "0 4 7 10 ", "7" }, { "0 4 7 11 ", "MAJOR 7" }, { "0 2 4 7 11 ", "MAJOR 9" }, { "0 2 4 7 10 ", "9" }, { "0 2 7 ", "SUS 2" }, { "0 5 7 ", "SUS 4" }, { "0 7 ", "FIFTH" }, { "0 3 6 ", "DIM" }, { "0 3 6 9 ", "DIM 7" }, { "0 4 8 ", "AUG" }, { "0 4 7 9 ", "6" }, { "0 3 7 9 ", "MINOR 6" }, { "0 3 5 7 10 ", "MINOR 11" }, { "0 ", "OCTAVES" } };
+    for (auto& n : names) if (k == n.first) return n.second; StringArray a; for (int o : unpackChord(chordBits)) a.add(o ? "+" + String(o) : String("0")); return a.joinIntoString(" "); }
+Chord Unit3PProcessor::chordNotes(int key) const { Chord v = unpackChord(chordBits); if (v.size == 0) v.push_back(0); const int t = key+roundToInt(raw[P::Transpose]->load()); for (auto& o : v) o = jlimit(0, 127, o+t); return v; }
+std::vector<int> Unit3PProcessor::soundingNotes() const { std::vector<int> v; for (int i=0;i<unit3p::Engine::VOICES;i++) if (engine.voice(i).gate) v.push_back(engine.voice(i).note); std::sort(v.begin(), v.end()); return v; }
+void Unit3PProcessor::chordStop() { for (int i=0;i<chordCount;i++) engine.noteOff(chordOut[(size_t)i]); chordCount = 0; chordKey = -1; }
+void Unit3PProcessor::chordPlay(int key) { chordStop(); chordKey = key; for (int o : chordNotes(key)) { chordOut[(size_t)chordCount++] = o; engine.noteOff(o); engine.noteOn(o); } }
+void Unit3PProcessor::readChord() {
+    const bool given = chordChanged.exchange(false) || loadingSound, want = raw[P::Chord]->load() > .5f; if (want == chordMode) return; chordMode = want;
+    if (want) {
+        Chord v; for (int i=0;i<128;i++) if ((down[(size_t)i] || kept[(size_t)i]) && sent[(size_t)i] >= 0) v.push_back(i);
+        if (!given && v.size > 0) { const int low = v.note[0]; chordCount = 0; for (auto& n : v) { chordOut[(size_t)chordCount++] = sent[(size_t)n]; sent[(size_t)n] = -1; n -= low; } chordBits = packChord(v); chordKey = LEARNT; }   // the chord goes on sounding until its keys are up
+        for (int i=0;i<128;i++) if (sent[(size_t)i] >= 0) { engine.noteOff(sent[(size_t)i]); sent[(size_t)i] = -1; } pressed.fill(0); }
+    else { chordStop(); down.reset(); kept.reset(); }
+}
+void Unit3PProcessor::keyOn(int n) {
+    if (chordMode) { pressed[(size_t)n] = ++presses; chordPlay(n); if (recording) { const bool run = player.running(); recStart[(size_t)n] = run ? player.position() : -1; recStep[(size_t)n] = run ? player.nearest() : 0; if (!run) recHeld++; for (int i=0;i<chordCount;i++) push({ 0, run ? recStep[(size_t)n] : selected.load(), chordOut[(size_t)i], 1 }); } return; }
+    const int out = jlimit(0, 127, n+roundToInt(raw[P::Transpose]->load())); if (sent[(size_t)n] >= 0) engine.noteOff(sent[(size_t)n]); sent[(size_t)n] = out; engine.noteOff(out); engine.noteOn(out);
     if (!recording) return; if (player.running()) { recStart[(size_t)n] = player.position(); recStep[(size_t)n] = player.nearest(); push({ 0, recStep[(size_t)n], out, 1 }); } else { recStart[(size_t)n] = -1; recHeld++; push({ 0, selected, out, 1 }); } }
-void Unit3PProcessor::keyOff(int n) { if (sent[(size_t)n] >= 0) engine.noteOff(sent[(size_t)n]); sent[(size_t)n] = -1; }
-void Unit3PProcessor::allOff() { engine.allOff(); down.reset(); kept.reset(); sent.fill(-1); recHeld = 0; }
+void Unit3PProcessor::keyOff(int n) {
+    if (chordMode) { pressed[(size_t)n] = 0; if (chordKey == LEARNT) { if (down.none()) chordStop(); return; } if (n != chordKey) return; int next = -1; for (int i=0;i<128;i++) if (down[(size_t)i] && pressed[(size_t)i] > (next < 0 ? 0u : pressed[(size_t)next])) next = i; if (next >= 0) chordPlay(next); else chordStop(); return; }   // back to the latest key still held
+    if (sent[(size_t)n] >= 0) engine.noteOff(sent[(size_t)n]); sent[(size_t)n] = -1; }
+void Unit3PProcessor::allOff() { engine.allOff(); down.reset(); kept.reset(); sent.fill(-1); recHeld = 0; chordCount = 0; chordKey = -1; pressed.fill(0); }
 void Unit3PProcessor::midi(const MidiMessage& m) {
     if (m.isNoteOn()) { const int n = m.getNoteNumber();
         if (learnKey.exchange(false)) { int t = n-60; while (t > 12) t -= 12; while (t < -12) t += 12; learned = t; return; }
         if (holding && down.none()) { for (int i=0;i<128;i++) if (kept[(size_t)i]) keyOff(i); kept.reset(); }      // HOLD: a new chord replaces the held one
         down[(size_t)n] = true; kept[(size_t)n] = false; keyOn(n); }
     else if (m.isNoteOff()) { const int n = m.getNoteNumber(); if (!down[(size_t)n]) return; down[(size_t)n] = false; if (pedal || holding) kept[(size_t)n] = true; else keyOff(n);
-        if (recording) { if (player.running() && recStart[(size_t)n] >= 0) { const int len = (int)std::llround(player.position()-recStart[(size_t)n]); if (len > 1) push({ 1, recStep[(size_t)n], jlimit(0, 127, n+roundToInt(raw[P::Transpose]->load())), len }); } else if (recHeld > 0 && --recHeld == 0) push({ 2, 0, 0, 0 }); } recStart[(size_t)n] = -1; }
+        if (recording) { if (player.running() && recStart[(size_t)n] >= 0) { const int len = (int)std::llround(player.position()-recStart[(size_t)n]); if (len > 1) { if (chordMode) for (int o : chordNotes(n)) push({ 1, recStep[(size_t)n], o, len }); else push({ 1, recStep[(size_t)n], jlimit(0, 127, n+roundToInt(raw[P::Transpose]->load())), len }); } } else if (recHeld > 0 && --recHeld == 0) push({ 2, 0, 0, 0 }); } recStart[(size_t)n] = -1; }
     else if (m.isPitchWheel()) bendWheel = jlimit(-1.f, 1.f, (float)(m.getPitchWheelValue()-8192)/8191.f);
     else if (m.isController() && m.getControllerNumber() == 1) modWheel = (float)m.getControllerValue()/127.f;
     else if (m.isController() && m.getControllerNumber() == 64) { pedal = m.getControllerValue() >= 64; if (!pedal && !holding) { for (int i=0;i<128;i++) if (kept[(size_t)i]) keyOff(i); kept.reset(); } }
@@ -89,7 +118,7 @@ void Unit3PProcessor::render(float* L, float* R, int n) {
 void Unit3PProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& events) {
     ScopedNoDenormals fast; const int n = buffer.getNumSamples(), channels = buffer.getNumChannels(); if (!started || channels == 0) { buffer.clear(); return; }
     if (panic.exchange(false)) { player.stop([](int) {}); locks = nullptr; allOff(); pedal = false; }
-    readControls(newSound.exchange(false));      // a new sound counts at once, also for a key in this same block
+    readChord(); readControls(newSound.exchange(false));      // a new sound counts at once, also for a key in this same block
     if (const int v = seqVersion; v != liveVersion) { const ScopedTryLock l(seqLock); if (l.isLocked()) { const int step = locks ? player.step() : -1; live = seq; liveVersion = v; if (step >= 0) { const auto* s = player.current(live); locks = s && s->locked() ? s : nullptr; } } }
     readHost(); jumped = hostRuns && std::abs(ppq-nextPpq) > 8*bpm/60/rate+1e-4; if (!hostRuns) nextPpq = -1e9;
     if (right.size() < (size_t)n) right.resize((size_t)n);
@@ -101,7 +130,7 @@ void Unit3PProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& event
     bool ok = true; for (int i=0;i<n;i++) for (auto* q : { L, R }) { uint32 bits; std::memcpy(&bits, q+i, 4); ok &= (bits&0x7f800000u) != 0x7f800000u; }   // works with fast maths too
     if (!ok) { buffer.clear(); engine.prepare(rate); }
     for (int c=2;c<channels;c++) buffer.clear(c, 0, n);
-    playStep = player.step(); playPattern = player.playing();
+    keysHeld = (int)(down|kept).count(); playStep = player.step(); playPattern = player.playing();
 }
 // ---------------------------------------------------------------- sequencer, message thread
 void Unit3PProcessor::push(Rec r) { int a, b, c, d; fifo.prepareToWrite(1, a, b, c, d); if (b > 0) fifoData[(size_t)a] = r; else if (d > 0) fifoData[(size_t)c] = r; fifo.finishedWrite(b+d); }

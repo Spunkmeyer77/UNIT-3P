@@ -13,6 +13,6 @@ private:
     Unit3PProcessor& proc; juce::SharedResourcePointer<Artwork> art; look::Menu menu;
     struct Back : juce::Component { Unit3PEditor& ed; juce::Image fitted; explicit Back(Unit3PEditor& e) : ed(e) {} void paint(juce::Graphics&) override; void mouseUp(const juce::MouseEvent&) override; void mouseMove(const juce::MouseEvent&) override; } panel { *this };
     Lcd lcd; Browser browser; SeqView seq; juce::OwnedArray<juce::Component> controls; std::vector<std::function<void()>> polls; std::unique_ptr<juce::Component> about; juce::ComponentBoundsConstrainer limits;
-    int bank = 0; bool writing = false; juce::String lastSound; int blink = 0;
+    int bank = 0; bool writing = false; juce::String lastSound; int blink = 0, showChord = 0;
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Unit3PEditor)
 };

@@ -2,7 +2,7 @@
 #include "BinaryData.h"
 using namespace juce;
 
-static bool globalControl(const String& id) { for (int i=0;i<Unit3PProcessor::SOUND;i++) if (id == Unit3PProcessor::order()[i]) return false; return true; }   // not part of a sound
+static bool globalControl(const String& id) { if (id == ids::chord) return false; for (int i=0;i<Unit3PProcessor::SOUND;i++) if (id == Unit3PProcessor::order()[i]) return false; return true; }   // not part of a sound
 
 File& PresetManager::folderOverride() { static File f; return f; }
 File PresetManager::folder() {
@@ -48,16 +48,16 @@ String PresetManager::freeName(const String& base) const { if (find(base, true) 
 std::unique_ptr<XmlElement> PresetManager::capture(bool everything) const {
     auto x = std::make_unique<XmlElement>("SOUND"); x->setAttribute("name", title); x->setAttribute("format", 1);
     for (auto* p : proc.getParameters()) if (auto* r = dynamic_cast<RangedAudioParameter*>(p)) if (everything || !globalControl(r->paramID)) x->setAttribute(r->paramID, String(r->convertFrom0to1(r->getValue()), 4));
-    return x;
+    if (proc.chordText().isNotEmpty()) x->setAttribute("chordNotes", proc.chordText()); return x;
 }
 void PresetManager::apply(const XmlElement& x, bool everything) {
-    loading = true;
+    loading = true; proc.loadingSound = true; proc.setChordText(x.getStringAttribute("chordNotes"));
     for (auto* p : proc.getParameters()) if (auto* r = dynamic_cast<RangedAudioParameter*>(p)) { if (!everything && globalControl(r->paramID)) continue;
         const float v = x.hasAttribute(r->paramID) ? r->convertTo0to1(jlimit(r->getNormalisableRange().start, r->getNormalisableRange().end, (float)x.getDoubleAttribute(r->paramID))) : r->getDefaultValue();
         if (!approximatelyEqual(v, r->getValue())) r->setValueNotifyingHost(v); }
     if (x.hasAttribute("sequence")) proc.setSequence(x.getStringAttribute("sequence"));      // sounds saved without steps leave the sequencer alone
     loading = false; dirty = false;
-    proc.newSound = true;
+    proc.newSound = true; proc.chordChanged = true; proc.loadingSound = false;
 }
 void PresetManager::load(int i) { if (!isPositiveAndBelow(i, (int)list.size())) return; current = i; title = list[(size_t)i].name; apply(*list[(size_t)i].data, false); }
 void PresetManager::step(int by) { const int n = (int)list.size(); if (n) load(current < 0 ? 0 : ((current+by)%n+n)%n); }

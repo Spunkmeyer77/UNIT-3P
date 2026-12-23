@@ -16,6 +16,7 @@ struct Params {                                    // knobs 0..255
     double dcoLfo = 0, dcoEnv = 0, mix = 128, hpf = 0, cutoff = 255, reso = 0, vcfLfo = 0, vcfEnv = 0, follow = 0;
     bool vcaGate = false; double level = 180;
     int lfoWave = 0; double lfoRate = 128, lfoDelay = 0;   // 0 triangle, 1 square, 2 random
+    double chorusHz = 1/2.2;                         // speed of the chorus sweep; 2.2 s in the original
     double resoTrim = .271;                          // resonance trimmer, 0..1; .271 gives the service manual's 600 mV
     double attack = 0, decay = 128, sustain = 255, release = 40;
     bool chorus = false; double volume = 1, tuneCents = 0, brilliance = 0;   // brilliance -1..1
@@ -194,9 +195,9 @@ private:
         double A = p.vcaGate ? (x.gate ? 1. : 0.) : e; x.cvA = 4.7*(12+p.level*A*.90625)/256;
     }
     void chorus(double x, double& l, double& r) {
-        chOn += ((p.chorus ? 1 : 0)-chOn)*(1-std::exp(-h/.004)); const double dry = x*100/47; if (!p.chorus && chOn < 1e-4) { line[wp] = 0; wp = (wp+1)&mask; chPh += h/2.2; if (chPh >= 1) chPh -= 1; l = r = dry; return; }
+        chOn += ((p.chorus ? 1 : 0)-chOn)*(1-std::exp(-h/.004)); const double dry = x*100/47; if (!p.chorus && chOn < 1e-4) { line[wp] = 0; wp = (wp+1)&mask; chPh += h*p.chorusHz; if (chPh >= 1) chPh -= 1; l = r = dry; return; }
         double q = pre3.run(pre2.run(pre1.run(preHp.run(x))))*.926; line[wp] = 3.2*th(q/3.2);
-        chPh += h/2.2; if (chPh >= 1) chPh -= 1; const double tri = 2*std::fabs(2*chPh-1)-1; double o[2];
+        chPh += h*p.chorusHz; if (chPh >= 1) chPh -= 1; const double tri = 2*std::fabs(2*chPh-1)-1; double o[2];
         for (int c=0;c<2;c++) { double d = (3.53+(c ? -1 : 1)*1.91*tri)*1e-3*sr; int i = (int)d; double f = d-i; auto at = [&](int k) { return line[(wp-k)&mask]; }; double a = at(i-1), b = at(i), cc = at(i+1), dd = at(i+2);
             double y = b+.5*f*(cc-a+f*(2*a-5*b+4*cc-dd+f*(3*(b-cc)+dd-a))); o[c] = dry+chOn*.9*po[c][2].run(po[c][1].run(po[c][0].run(y)))*100/39; }
         wp = (wp+1)&mask; l = o[0]; r = o[1]; }
