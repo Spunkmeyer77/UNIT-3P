@@ -7,6 +7,8 @@ public:
     void paint(juce::Graphics& g) override { g.fillAll(look::back); } void resized() override;
     static constexpr int W = 1964, H = 801, DRAWER = 366;
     void openSequencer(bool); void toggleSequencer(); void openAbout(bool); void openBrowser(bool); void openMods(bool, float at = -1); Browser& browserView() { return browser; } SeqView& seqView() { return seq; } juce::Component& panelView() { return panel; } juce::OwnedArray<juce::Component>& parts() { return controls; } Lcd& display() { return lcd; }
+    std::function<void(const juce::String&)> linkOpened;     // for the tests: receives the address instead of the browser
+    juce::Component* aboutView() { return about.get(); }
     void step(int); void setBank(int b) { bank = b; } int bankShown() const { return bank; } void writeMode(bool); bool userBank() const { return bank == 2 || bank == 3; }
 private:
     struct About; struct Mods; std::unique_ptr<Mods> mods; void timerCallback() override; void limitsFor(bool open); int height() const { return H+(proc.seqOpen ? DRAWER : 0); }
