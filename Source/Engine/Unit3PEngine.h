@@ -16,6 +16,7 @@ struct Params {                                    // knobs 0..255
     double dcoLfo = 0, dcoEnv = 0, mix = 128, hpf = 0, cutoff = 255, reso = 0, vcfLfo = 0, vcfEnv = 0, follow = 0;
     bool vcaGate = false; double level = 180;
     int lfoWave = 0; double lfoRate = 128, lfoDelay = 0;   // 0 triangle, 1 square, 2 random
+    double resoTrim = .271;                          // resonance trimmer, 0..1; .271 gives the service manual's 600 mV
     double attack = 0, decay = 128, sustain = 255, release = 40;
     bool chorus = false; double volume = 1, tuneCents = 0, brilliance = 0;   // brilliance -1..1
     double variation = 1;                          // small differences between the six voices (estimated), 0 = none
@@ -127,7 +128,7 @@ public:
         lfoT += 1/fs; const double dt = 1/fs; vol += (p.volume-vol)*.002;
         double cvb = (255-p.mix)/256*4.7, b1 = std::min(2*cvb, 5.1), b2 = std::clamp(8.33-2*cvb, -.7, 5.1);
         double Ib1 = std::max(b1-.56, 0.)/330e3, Ib2 = std::max(b2-.56, 0.)/330e3, rs = p.reso/256*4.7;
-        double wip = rs*(22e3+47e3*RTRIM)/69e3, ibr = std::max(wip-.5, 0.)/2.21e6, i0 = ibr*(1+1/Voice::BR)/2/(1/(Voice::BF+1)+1/Voice::BR);
+        double wip = rs*(22e3+47e3*p.resoTrim)/69e3, ibr = std::max(wip-.5, 0.)/2.21e6, i0 = ibr*(1+1/Voice::BR)/2/(1/(Voice::BF+1)+1/Voice::BR);
         bool any = false; double iab0[6], X[6], opK[6]; const bool noise = p.wave2 == 3;
         for (int i=0;i<6;i++) { Voice& x = v[i]; if (!x.on) continue; any = true;
             x.cf += (x.cvF-x.cf)*(1-std::exp(-dt/1.39e-3)); iab0[i] = x.iab;
@@ -169,7 +170,7 @@ public:
         for (auto& x : v) if (x.on && x.rAvg == 0) x.rAvg = 1;
         double o[2]; for (int c=0;c<2;c++) { const double* q = &hist[c][hpos]; double a = 0; for (int i=0;i<taps;i++) a += fir[i]*q[i]; o[c] = a*vol; } L = o[0]; R = o[1];
     }
-    static constexpr double TUNE = -6.93, RTRIM = .271, NOISE = 2.75;
+    static constexpr double TUNE = -6.93, NOISE = 2.75;
     const Voice& voice(int i) const { return v[i]; }
 private:
     void settle(Voice& x) { constexpr double Rn = 1/(1/56.+1/22e3+1/12e3); x.ca.settle(x.a.now()*Rn, x.a.mean()*Rn); if (p.wave2 == 3) x.cb.settle(0, 0); else x.cb.settle(x.b.now()*Rn, x.b.mean()*Rn); x.cf = x.cvF; }

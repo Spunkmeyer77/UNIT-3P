@@ -10,6 +10,9 @@ void lcdText(Graphics& g, const String& t, Rectangle<float> r, float h, float a,
 void knob(Graphics& g, Point<float> c, float r, float deg) {
     auto disc = [&](float x, float y, float q) { g.fillEllipse(x-q, y-q, 2*q, 2*q); }; g.setColour(dark); disc(c.x, c.y+1.4f, r+.8f); g.setColour(cream); disc(c.x, c.y, r); g.setColour(Colour(0x598c7a54)); g.drawEllipse(c.x-r+.6f, c.y-r+.6f, 2*r-1.2f, 2*r-1.2f, 1.2f);
     const float a = degreesToRadians(deg); Path p; p.startNewSubPath(c.x+r*.3f*std::sin(a), c.y-r*.3f*std::cos(a)); p.lineTo(c.x+(r-2.5f)*std::sin(a), c.y-(r-2.5f)*std::cos(a)); g.setColour(dark); g.strokePath(p, PathStrokeType(r < 30 ? 3.2f : 4.f, PathStrokeType::curved, PathStrokeType::rounded)); }
+void trimmer(Graphics& g, Point<float> c, float r, float deg) {     // a trimmer screw: slot, and a red tip that shows its position
+    auto disc = [&](Point<float> p, float q) { g.fillEllipse(p.x-q, p.y-q, 2*q, 2*q); }; g.setColour(dark); disc(c.translated(0, 1.4f), r+.8f); g.setColour(cream); disc(c, r); g.setColour(Colour(0x598c7a54)); g.drawEllipse(c.x-r+.6f, c.y-r+.6f, 2*r-1.2f, 2*r-1.2f, 1.2f);
+    const float a = degreesToRadians(deg); const Point<float> d(std::sin(a), -std::cos(a)); g.setColour(dark); g.drawLine({ c-d*(r*.72f), c+d*(r*.72f) }, 5.2f); g.setColour(red); g.drawLine({ c+d*(r*.3f), c+d*(r*.72f) }, 5.2f); }
 static void block(Graphics& g, Rectangle<float> r, float corner) { g.setColour(cream); g.fillRoundedRectangle(r, corner); g.setColour(Colour(0x4d8c7a54)); g.drawRoundedRectangle(r.reduced(.6f), corner, 1.2f); }
 void button(Graphics& g, Rectangle<float> r, bool lit, bool down) {
     g.setColour(dark); g.fillRoundedRectangle(r.translated(0, 1.5f), 3); if (down) r = r.translated(0, 1); block(g, r, 3); if (down) { g.setColour(Colours::black.withAlpha(.12f)); g.fillRoundedRectangle(r, 3); }

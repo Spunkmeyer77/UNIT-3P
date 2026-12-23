@@ -7,7 +7,7 @@ static constexpr int CHUNK = 16;   // samples between control updates
 
 const char* const* Unit3PProcessor::order() {
     static const char* const o[] = { ids::range1, ids::wave1, ids::lfo1, ids::env1, ids::range2, ids::wave2, ids::cross, ids::tune2, ids::fine2, ids::lfo2, ids::env2, ids::dcoLfo, ids::dcoEnv, ids::dcoPol, ids::mix, ids::hpf, ids::cutoff, ids::reso, ids::vcfLfo, ids::vcfEnv, ids::vcfPol, ids::follow, ids::vcaMode, ids::level, ids::chorus, ids::lfoWave, ids::lfoDelay, ids::lfoRate, ids::attack, ids::decay, ids::sustain, ids::release,
-        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm };
+        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim };
     static_assert(numElementsInArray(o) == COUNT && (int)P::Count == COUNT && (int)P::Volume == SOUND && SOUND+1 == unit3p::SEQ_LOCKS); return o; }
 
 APVTS::ParameterLayout Unit3PProcessor::layout() {
@@ -29,6 +29,7 @@ APVTS::ParameterLayout Unit3PProcessor::layout() {
     knob(ids::volume, "Volume", 0, 10, 7, .01f, num); knob(ids::tune, "Master Tune", -50, 50, 0, .1f, plus(1, " CENTS")); knob(ids::brilliance, "Brilliance", -5, 5, 0, .01f, plus(2, "")); pick(ids::hold, "Hold", { "OFF", "ON" }, 0); knob(ids::transpose, "Key Transpose", -12, 12, 0, 1, plus(0, " SEMITONES")); pick(ids::bendRange, "Bender Range", { "NARROW", "MID", "WIDE" }, 0);
     StringArray rates, pats; for (int i=0;i<7;i++) rates.add(unit3p::seqRate(i).name); for (int i=0;i<8;i++) pats.add(String::charToString((juce_wchar)('A'+i)));
     pick(ids::seqRun, "Sequencer", { "STOP", "START" }, 0); pick(ids::seqRate, "Sequencer Rate", rates, 4); pick(ids::seqPattern, "Pattern", pats, 0); knob(ids::seqSwing, "Swing", 50, 75, 50, 1, [](float v) { return String(roundToInt(v)) + "%"; }); knob(ids::seqGate, "Sequencer Gate", 5, 100, 75, 1, [](float v) { return String(roundToInt(v)) + "%"; }); pick(ids::seqSync, "Sequencer Sync", { "INTERNAL", "DAW" }, 1); knob(ids::seqBpm, "Internal Tempo", 30, 300, 120, 1, [](float v) { return String(roundToInt(v)) + " BPM"; });
+    knob(ids::resoTrim, "Reso Trim", 0, 100, 27.1f, .1f, [](float v) { return std::abs(v-27.1f) < .06f ? String("SERVICE SETTING") : String(v, 1) + "%"; });
     return l;
 }
 Unit3PProcessor::Unit3PProcessor() : AudioProcessor(BusesProperties().withOutput("Output", AudioChannelSet::stereo(), true)), state(*this, nullptr, "UNIT3P", layout()), presets(*this) {
@@ -48,7 +49,7 @@ void Unit3PProcessor::readControls(bool jump) {
     p.dcoEnvInv = on(P::DcoPol); p.vcfEnvInv = on(P::VcfPol); p.vcaGate = on(P::VcaMode); p.chorus = on(P::Chorus); p.lfoWave = (int)g(P::LfoWave);
     to(p.tune2, g(P::Tune2)); to(p.fine2, g(P::Fine2)); to(p.dcoLfo, g(P::DcoLfo)*K); to(p.dcoEnv, g(P::DcoEnv)*K); to(p.mix, g(P::Mix)*K); to(p.hpf, g(P::Hpf)*K); to(p.cutoff, g(P::Cutoff)*K); to(p.reso, g(P::Reso)*K); to(p.vcfLfo, g(P::VcfLfo)*K); to(p.vcfEnv, g(P::VcfEnv)*K); to(p.follow, g(P::Follow)*K); to(p.level, g(P::Level)*K);
     p.lfoDelay = g(P::LfoDelay)*K; p.lfoRate = g(P::LfoRate)*K; p.attack = g(P::Attack)*K; p.decay = g(P::Decay)*K; to(p.sustain, g(P::Sustain)*K); p.release = g(P::Release)*K;
-    to(p.tuneCents, g(P::Tune)); to(p.brilliance, g(P::Brilliance)/5); static const double range[] = { 2, 4, 7 }; to(engine.bendCents, bendWheel.load()*range[jlimit(0, 2, (int)g(P::BendRange))]*100); to(engine.vibrato, modWheel.load());
+    to(p.tuneCents, g(P::Tune)); to(p.brilliance, g(P::Brilliance)/5); to(p.resoTrim, g(P::ResoTrim)/100); static const double range[] = { 2, 4, 7 }; to(engine.bendCents, bendWheel.load()*range[jlimit(0, 2, (int)g(P::BendRange))]*100); to(engine.vibrato, modWheel.load());
     if (lfoTrig) engine.triggerLfo();
     const bool h = on(P::Hold); if (holding && !h && !pedal) { for (int i=0;i<128;i++) if (kept[(size_t)i]) keyOff(i); kept.reset(); } holding = h;
 }

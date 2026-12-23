@@ -8,6 +8,7 @@ juce::Font label(float height); juce::Font lcd(float height);
 void text(Graphics&, const String&, Rectangle<float>, float height, Colour = cream, Justification = Justification::centred);
 void lcdText(Graphics&, const String&, Rectangle<float>, float height, float alpha = 1, Justification = Justification::centred);
 void knob(Graphics&, juce::Point<float> centre, float radius, float degrees);
+void trimmer(Graphics&, juce::Point<float> centre, float radius, float degrees);
 void button(Graphics&, Rectangle<float>, bool lit, bool down);
 void slot(Graphics&, Rectangle<float>, int position, int steps);
 void cap(Graphics&, Rectangle<float>);
