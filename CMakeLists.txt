@@ -59,5 +59,8 @@ if(UNIT3P_TESTS)
   target_compile_definitions(UNIT3PTests PRIVATE UNIT3P_TESTING=1 JUCE_MODAL_LOOPS_PERMITTED=1 JUCE_WEB_BROWSER=0 JUCE_USE_CURL=0
     JucePlugin_Name="UNIT 3P" JucePlugin_VersionString="${PROJECT_VERSION}" JucePlugin_IsSynth=1 JucePlugin_WantsMidiInput=1 JucePlugin_ProducesMidiOutput=0 JucePlugin_IsMidiEffect=0)
   target_compile_options(UNIT3PTests PRIVATE "$<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O3;-fno-math-errno;-fno-trapping-math;-fassociative-math;-freciprocal-math;-fno-signed-zeros>")
+  if(MSVC)
+    target_link_options(UNIT3PTests PRIVATE /STACK:33554432)   # the test program holds many plugins at once; Windows gives 1 MB by default
+  endif()
   target_link_libraries(UNIT3PTests PRIVATE UNIT3PData juce::juce_audio_utils juce::juce_audio_processors juce::juce_gui_basics juce::juce_recommended_config_flags)
 endif()
