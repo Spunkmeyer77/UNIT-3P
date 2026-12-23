@@ -7,7 +7,7 @@ static constexpr int CHUNK = 16;   // samples between control updates
 
 const char* const* Unit3PProcessor::order() {
     static const char* const o[] = { ids::range1, ids::wave1, ids::lfo1, ids::env1, ids::range2, ids::wave2, ids::cross, ids::tune2, ids::fine2, ids::lfo2, ids::env2, ids::dcoLfo, ids::dcoEnv, ids::dcoPol, ids::mix, ids::hpf, ids::cutoff, ids::reso, ids::vcfLfo, ids::vcfEnv, ids::vcfPol, ids::follow, ids::vcaMode, ids::level, ids::chorus, ids::lfoWave, ids::lfoDelay, ids::lfoRate, ids::attack, ids::decay, ids::sustain, ids::release,
-        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim, ids::chorusRate, ids::chord };
+        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim, ids::chorusRate, ids::chord, ids::lfoTrigger };
     static_assert(numElementsInArray(o) == COUNT && (int)P::Count == COUNT && (int)P::Volume == SOUND && SOUND+1 == unit3p::SEQ_LOCKS); return o; }
 
 APVTS::ParameterLayout Unit3PProcessor::layout() {
@@ -32,7 +32,7 @@ APVTS::ParameterLayout Unit3PProcessor::layout() {
     knob(ids::resoTrim, "Reso Trim", 0, 100, 27.1f, .1f, [](float v) { return std::abs(v-27.1f) < .06f ? String("SERVICE SETTING") : String(v, 1) + "%"; });
     { NormalisableRange<float> r(.125f, 3.3333f); r.setSkewForCentre(1/2.2f);       // the original speed is in the middle
       l.add(std::make_unique<AudioParameterFloat>(ParameterID { ids::chorusRate, 1 }, "Chorus Rate", r, 1/2.2f, AudioParameterFloatAttributes().withStringFromValueFunction([](float v, int) { return std::abs(1/v-2.2f) < .012f ? String("ORIGINAL 2.2 SEC") : String(1/v, 2) + " SEC"; }).withValueFromStringFunction([](const String& s) { return 1/jmax(.1f, s.retainCharacters("0123456789.").getFloatValue()); }))); }
-    pick(ids::chord, "Chord Memory", { "OFF", "ON" }, 0);
+    pick(ids::chord, "Chord Memory", { "OFF", "ON" }, 0); pick(ids::lfoTrigger, "LFO Trigger", { "OFF", "ON" }, 0);
     return l;
 }
 Unit3PProcessor::Unit3PProcessor() : AudioProcessor(BusesProperties().withOutput("Output", AudioChannelSet::stereo(), true)), state(*this, nullptr, "UNIT3P", layout()), presets(*this) {
@@ -53,7 +53,10 @@ void Unit3PProcessor::readControls(bool jump) {
     to(p.tune2, g(P::Tune2)); to(p.fine2, g(P::Fine2)); to(p.dcoLfo, g(P::DcoLfo)*K); to(p.dcoEnv, g(P::DcoEnv)*K); to(p.mix, g(P::Mix)*K); to(p.hpf, g(P::Hpf)*K); to(p.cutoff, g(P::Cutoff)*K); to(p.reso, g(P::Reso)*K); to(p.vcfLfo, g(P::VcfLfo)*K); to(p.vcfEnv, g(P::VcfEnv)*K); to(p.follow, g(P::Follow)*K); to(p.level, g(P::Level)*K);
     p.lfoDelay = g(P::LfoDelay)*K; p.lfoRate = g(P::LfoRate)*K; p.attack = g(P::Attack)*K; p.decay = g(P::Decay)*K; to(p.sustain, g(P::Sustain)*K); p.release = g(P::Release)*K;
     to(p.tuneCents, g(P::Tune)); to(p.brilliance, g(P::Brilliance)/5); to(p.resoTrim, g(P::ResoTrim)/100); to(p.chorusHz, g(P::ChorusRate)); static const double range[] = { 2, 4, 7 }; to(engine.bendCents, bendWheel.load()*range[jlimit(0, 2, (int)g(P::BendRange))]*100); to(engine.vibrato, modWheel.load());
-    if (lfoTrig) engine.triggerLfo();
+    // LFO TRIG as in the original firmware: held, the LFO moves both oscillators with the patch's depth, rate and delay; let go, neither,
+    // even if the patch had vibrato, until another patch is chosen or an LFO switch is moved.
+    { const bool held = raw[P::LfoTrigger]->load() > .5f; const std::array<float, 2> sw { raw[P::Lfo1]->load(), raw[P::Lfo2]->load() }; if (sw != lfoWas) { lfoWas = sw; vibrato = -1; }
+      if (held) vibrato = 1; else if (trigHeld) vibrato = 0; trigHeld = held; if (vibrato >= 0) p.lfo1 = p.lfo2 = vibrato == 1; }
     const bool h = on(P::Hold); if (holding && !h && !pedal) { for (int i=0;i<128;i++) if (kept[(size_t)i]) keyOff(i); kept.reset(); } holding = h;
 }
 // ---------------------------------------------------------------- chord memory
@@ -118,7 +121,7 @@ void Unit3PProcessor::render(float* L, float* R, int n) {
 void Unit3PProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& events) {
     ScopedNoDenormals fast; const int n = buffer.getNumSamples(), channels = buffer.getNumChannels(); if (!started || channels == 0) { buffer.clear(); return; }
     if (panic.exchange(false)) { player.stop([](int) {}); locks = nullptr; allOff(); pedal = false; }
-    readChord(); readControls(newSound.exchange(false));      // a new sound counts at once, also for a key in this same block
+    readChord(); const bool fresh = newSound.exchange(false); if (fresh) vibrato = -1; readControls(fresh);      // a new sound counts at once, also for a key in this same block
     if (const int v = seqVersion; v != liveVersion) { const ScopedTryLock l(seqLock); if (l.isLocked()) { const int step = locks ? player.step() : -1; live = seq; liveVersion = v; if (step >= 0) { const auto* s = player.current(live); locks = s && s->locked() ? s : nullptr; } } }
     readHost(); jumped = hostRuns && std::abs(ppq-nextPpq) > 8*bpm/60/rate+1e-4; if (!hostRuns) nextPpq = -1e9;
     if (right.size() < (size_t)n) right.resize((size_t)n);
@@ -154,6 +157,6 @@ void Unit3PProcessor::getStateInformation(MemoryBlock& out) {
     presets.writeSelection(*xml); auto s = presets.capture(true); s->setAttribute("sequence", sequenceText()); xml->addChildElement(s.release()); copyXmlToBinary(*xml, out); }
 void Unit3PProcessor::setStateInformation(const void* data, int size) {
     if (auto xml = getXmlFromBinary(data, size)) if (xml->hasTagName("UNIT3PSTATE")) { editorScale = (float)xml->getDoubleAttribute("scale", 0); seqOpen = xml->getBoolAttribute("seqOpen");
-        if (auto* s = xml->getChildByName("SOUND")) { setSequence({}); presets.apply(*s, true); } presets.readSelection(*xml); } }
+        if (auto* s = xml->getChildByName("SOUND")) { setSequence({}); presets.apply(*s, true); } presets.readSelection(*xml); set(ids::lfoTrigger, 0); } }
 AudioProcessorEditor* Unit3PProcessor::createEditor() { return new Unit3PEditor(*this); }
 AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new Unit3PProcessor(); }

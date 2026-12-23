@@ -80,7 +80,8 @@ Unit3PEditor::Unit3PEditor(Unit3PProcessor& p) : AudioProcessorEditor(p), proc(p
         if (proc.keysHeld == 0 && proc.chordText().isEmpty()) { lcd.message("HOLD A CHORD, THEN PRESS", 3000); return; }
         proc.set(ids::chord, 1); showChord = 5; }, [now] { return now(ids::chord) > .5f; });
     polls.push_back([this] { if (showChord > 0 && --showChord == 0) { proc.set(ids::hold, 0); lcd.showValue("Chord Memory", proc.chordName()); } });      // as in UNIT 6, HOLD goes off once the chord is learnt
-    auto* trig = key("LFO Trig", 134, 334, 49, 51, [this] { proc.lfoTrig = true; }, [this] { return proc.lfoTrig.load(); }); trig->release = [this] { proc.lfoTrig = false; };
+    auto* trig = key("LFO Trig", 134, 334, 49, 51, [this, now] { proc.set(ids::lfoTrigger, 1); if (now(ids::dcoLfo) < .01f) lcd.message("RAISE THE DCO LFO KNOB", 2500); else lcd.showValue("LFO Trigger", "VIBRATO ON"); }, [now] { return now(ids::lfoTrigger) > .5f; });
+    trig->release = [this, now] { proc.set(ids::lfoTrigger, 0); if (now(ids::dcoLfo) >= .01f) lcd.showValue("LFO Trigger", "VIBRATO OFF"); };
     key("Write", 385, 430, 49, 51, [this] { writeMode(!writing); }, [this] { return writing; });
     key("Record", 592, 430, 49, 51, [this] { proc.recording = !proc.recording; lcd.message(proc.recording ? "RECORD ON" : "RECORD OFF"); }, [this] { return proc.recording.load(); });
     auto advance = [this](bool tie) { const auto v = tie ? "TIE" : "REST"; if (!proc.recording || proc.playStep >= 0) { lcd.message("RECORD ON, SEQUENCER STOPPED"); return; } int len = 16; const int s = proc.selected; proc.edit([&](unit3p::SeqPattern& q) { len = q.length; if (tie) unit3p::SeqData::tie(q, s); }); proc.selected = (s+1)%len; lcd.showValue(v, "STEP " + String(proc.selected+1)); };
@@ -95,7 +96,7 @@ Unit3PEditor::Unit3PEditor(Unit3PProcessor& p) : AudioProcessorEditor(p), proc(p
     float s = p.editorScale; if (s <= 0) s = (float)p.presets.settings().getDoubleValue("scale", 0); if (s <= 0) { s = .7f; if (auto* d = Desktop::getInstance().getDisplays().getPrimaryDisplay()) s = jlimit(.45f, 1.f, jmin((float)d->userBounds.getWidth()*.9f/W, (float)d->userBounds.getHeight()*.86f/(H+DRAWER))); }
     setSize(roundToInt(W*s), roundToInt((float)height()*s));
 }
-Unit3PEditor::~Unit3PEditor() { stopTimer(); setConstrainer(nullptr); setLookAndFeel(nullptr); proc.learnKey = false; proc.lfoTrig = false; }
+Unit3PEditor::~Unit3PEditor() { stopTimer(); setConstrainer(nullptr); setLookAndFeel(nullptr); proc.learnKey = false; proc.set(ids::lfoTrigger, 0); }
 void Unit3PEditor::limitsFor(bool open) { const int h = H+(open ? DRAWER : 0); limits.setFixedAspectRatio((double)W/h); limits.setSizeLimits(W*2/5, h*2/5, W*3/2, h*3/2); }
 void Unit3PEditor::toggleSequencer() { Component::SafePointer<Unit3PEditor> safe(this); MessageManager::callAsync([safe] { if (safe != nullptr) safe->openSequencer(!safe->proc.seqOpen); }); }
 void Unit3PEditor::openSequencer(bool b) { if (b == proc.seqOpen) return; const float s = (float)getWidth()/W; proc.seqOpen = b; seq.setVisible(b); if (about) openAbout(false); panel.setSize(W, height()); limitsFor(b); setSize(getWidth(), roundToInt((float)height()*s)); resized(); }

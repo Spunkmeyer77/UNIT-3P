@@ -9,7 +9,7 @@ namespace ids {
 #define ID(x) inline constexpr const char* x = #x;
 ID(range1) ID(wave1) ID(lfo1) ID(env1) ID(range2) ID(wave2) ID(cross) ID(tune2) ID(fine2) ID(lfo2) ID(env2) ID(dcoLfo) ID(dcoEnv) ID(dcoPol)
 ID(mix) ID(hpf) ID(cutoff) ID(reso) ID(vcfLfo) ID(vcfEnv) ID(vcfPol) ID(follow) ID(vcaMode) ID(level) ID(chorus) ID(lfoWave) ID(lfoDelay) ID(lfoRate) ID(attack) ID(decay) ID(sustain) ID(release)
-ID(volume) ID(tune) ID(brilliance) ID(hold) ID(transpose) ID(bendRange) ID(seqRun) ID(seqRate) ID(seqPattern) ID(seqSwing) ID(seqGate) ID(seqSync) ID(seqBpm) ID(resoTrim) ID(chorusRate) ID(chord)
+ID(volume) ID(tune) ID(brilliance) ID(hold) ID(transpose) ID(bendRange) ID(seqRun) ID(seqRate) ID(seqPattern) ID(seqSwing) ID(seqGate) ID(seqSync) ID(seqBpm) ID(resoTrim) ID(chorusRate) ID(chord) ID(lfoTrigger)
 #undef ID
 }
 
@@ -36,12 +36,12 @@ public:
     void getStateInformation(juce::MemoryBlock&) override;
     void setStateInformation(const void*, int) override;
 
-    static constexpr int SOUND = 32, COUNT = 48;           // the first 32 controls belong to a sound and can be locked per step
+    static constexpr int SOUND = 32, COUNT = 49;           // the first 32 controls belong to a sound and can be locked per step
     static const char* const* order();
     juce::AudioProcessorValueTreeState state;
     PresetManager presets;
     std::atomic<float> bendWheel { 0 }, modWheel { 0 }, editorScale { 0 };
-    std::atomic<bool> lfoTrig { false }, learnKey { false }, newSound { false }, seqOpen { false };
+    std::atomic<bool> learnKey { false }, newSound { false }, seqOpen { false };
 
     // CHORD MEMORY, as in UNIT 6: hold a chord and press the button; one key then plays it. Packed so both threads can use it.
     struct ChordNotes { int size = 0; std::array<int, 6> note {}; void push_back(int n) { if (size < 6) note[(size_t)size++] = n; } int* begin() { return note.data(); } int* end() { return note.data()+size; } };
@@ -60,7 +60,7 @@ public:
 
 private:
     struct P { enum { Range1, Wave1, Lfo1, Env1, Range2, Wave2, Cross, Tune2, Fine2, Lfo2, Env2, DcoLfo, DcoEnv, DcoPol, Mix, Hpf, Cutoff, Reso, VcfLfo, VcfEnv, VcfPol, Follow, VcaMode, Level, Chorus, LfoWave, LfoDelay, LfoRate, Attack, Decay, Sustain, Release,
-        Volume, Tune, Brilliance, Hold, Transpose, BendRange, SeqRun, SeqRate, SeqPat, SeqSwing, SeqGate, SeqSync, SeqBpm, ResoTrim, ChorusRate, Chord, Count }; };
+        Volume, Tune, Brilliance, Hold, Transpose, BendRange, SeqRun, SeqRate, SeqPat, SeqSwing, SeqGate, SeqSync, SeqBpm, ResoTrim, ChorusRate, Chord, LfoTrigger, Count }; };
     juce::AudioProcessorValueTreeState::ParameterLayout layout();
     void timerCallback() override;
     void midi(const juce::MidiMessage&); void keyOn(int); void keyOff(int); void allOff();
@@ -70,6 +70,7 @@ private:
     std::array<std::atomic<float>*, COUNT> raw {}; std::array<juce::RangedAudioParameter*, COUNT> params {};
     bool pedal = false, holding = false; std::bitset<128> down, kept; std::array<int, 128> sent {};
     void readChord(); void chordPlay(int); void chordStop(); ChordNotes chordNotes(int key) const; static constexpr int LEARNT = -2;
+    int vibrato = -1; bool trigHeld = false; std::array<float, 2> lfoWas {};      // LFO TRIG: -1 the patch's own switches, 1 held, 0 let go
     bool chordMode = false; int chordKey = -1, chordCount = 0; std::array<int, 6> chordOut {}; std::array<juce::uint32, 128> pressed {}; juce::uint32 presses = 0;
     std::atomic<bool> panic { false }; std::atomic<int> learned { -100 };
     juce::CriticalSection seqLock; unit3p::SeqData seq, live; int liveVersion = 0; unit3p::SeqPlayer player; const unit3p::SeqStep* locks = nullptr; double ppq = 0, nextPpq = -1e9, bpm = 120, lastRate = 0; bool wasHost = false, jumped = false; std::vector<float> right;

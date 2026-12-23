@@ -120,7 +120,6 @@ public:
         Voice& x = v[i]; if (!x.gate) held++; x.note = n; used[i] = true; x.gate = true; x.stage = 1; const bool cold = !x.on; x.on = true; quiet = 0; if (cold) { control(x, false); x.env = 0; x.stage = 1; settle(x); } if (tight) control(x, true); }
     void noteOff(int n) { for (auto& x : v) if (x.gate && x.note == n) { x.gate = false; x.stage = 3; held--; } }
     void allOff() { for (auto& x : v) if (x.gate) { x.gate = false; x.stage = 3; } held = 0; }
-    void triggerLfo() { lfoT = 1e9; }
     bool resting() const { return quiet > sr*.5; }                              // half a second of silence: the engine needs no more calls
     bool busy() const { for (auto& x : v) if (x.on) return true; return false; }
     void process(float* L, float* R, int n) { for (int i=0;i<n;i++) { double l, r; tick(l, r); L[i] = (float)l; R[i] = (float)r; } }
