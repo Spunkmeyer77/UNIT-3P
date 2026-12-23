@@ -2,7 +2,7 @@
 #include "BinaryData.h"
 using namespace juce;
 
-static bool globalControl(const String& id) { if (id == ids::chord) return false; for (int i=0;i<Unit3PProcessor::SOUND;i++) if (id == Unit3PProcessor::order()[i]) return false; return true; }   // not part of a sound
+static bool globalControl(const String& id) { if (id == ids::chord || id == ids::lfoFast) return false; for (int i=0;i<Unit3PProcessor::SOUND;i++) if (id == Unit3PProcessor::order()[i]) return false; return true; }   // not part of a sound
 
 File& PresetManager::folderOverride() { static File f; return f; }
 File PresetManager::folder() {

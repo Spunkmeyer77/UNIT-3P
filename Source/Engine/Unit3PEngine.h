@@ -15,6 +15,7 @@ struct Params {                                    // knobs 0..255
     bool lfo1 = false, env1 = false, lfo2 = false, env2 = false, dcoEnvInv = false, vcfEnvInv = false;
     double dcoLfo = 0, dcoEnv = 0, mix = 128, hpf = 0, cutoff = 255, reso = 0, vcfLfo = 0, vcfEnv = 0, follow = 0;
     bool vcaGate = false; double level = 180;
+    int voices = 6, lfoFast = 1;                       // extras: 12 voices; LFO speed times 1, 2, 4 or 8
     int lfoWave = 0; double lfoRate = 128, lfoDelay = 0;   // 0 triangle, 1 square, 2 random
     double chorusHz = 1/2.2;                         // speed of the chorus sweep; 2.2 s in the original
     double resoTrim = .271;                          // resonance trimmer, 0..1; .271 gives the service manual's 600 mV
@@ -98,12 +99,12 @@ struct Voice {
 class Engine {
 public:
     Params p; double bendCents = 0, vibrato = 0;  // vibrato 0..1: LFO on both oscillators from the modulation wheel
-    static constexpr int VOICES = 6; static constexpr double TICK = 5.68e-3;
+    static constexpr int VOICES = 12; static constexpr double TICK = 5.68e-3;
     bool tight = true;                             // true: a new key starts its envelope at once; false: waits for the next control tick
     void prepare(double sampleRate) {
         fs = sampleRate; os = fs > 150000 ? 1 : fs > 70000 ? 2 : 4; sr = fs*os; h = 1/sr;
-        static const double dc[6] = {-14,18,6,-21,10,25}, dg[6] = {.985,1.02,1.,.975,1.012,1.03};
-        for (int i=0;i<6;i++) { v[i] = Voice(); Voice& x = v[i]; x.ca.set(1/(2*PI*10e-6*7820), sr); x.cb = x.ca; x.c110.set(1/(2*PI*10e-6*12550), sr); x.c109.set(1/(2*PI*47e-6*1760), sr); x.dCut = dc[i]; x.dGain = dg[i]; x.a.ph = .13*i; x.b.ph = .37+.09*i-(i>1?.3:0); x.u[0] = 1e-6*(i+1); x.a.gate.v = x.b.gate.v = 5; x.a.gate.cur = x.b.gate.cur = 5; if (x.a.ph >= .5) x.a.ph -= .5; x.a.hi = false; if (x.b.ph >= .5) x.b.ph -= .5; x.b.hi = false; }
+        static const double dc[VOICES] = {-14,18,6,-21,10,25, 12,-17,22,-8,-24,15}, dg[VOICES] = {.985,1.02,1.,.975,1.012,1.03, 1.015,.98,1.008,1.025,.99,.982};
+        for (int i=0;i<VOICES;i++) { v[i] = Voice(); Voice& x = v[i]; x.ca.set(1/(2*PI*10e-6*7820), sr); x.cb = x.ca; x.c110.set(1/(2*PI*10e-6*12550), sr); x.c109.set(1/(2*PI*47e-6*1760), sr); x.dCut = dc[i]; x.dGain = dg[i]; x.a.ph = .13*i; x.b.ph = .37+.09*i-(i>1?.3:0); x.u[0] = 1e-6*(i+1); x.a.gate.v = x.b.gate.v = 5; x.a.gate.cur = x.b.gate.cur = 5; x.a.ph = std::fmod(x.a.ph+(i > 5 ? .06 : 0), .5); x.a.hi = false; x.b.ph = std::fmod(x.b.ph+(i > 5 ? .03 : 0), .5); x.b.hi = false; }
         for (auto* f : {&pre1}) f->sallenKey(820e-12, 680e-12, sr); pre2.sallenKey(1800e-12, 270e-12, sr); pre3.rc(10e3*2.2e-9, sr); preHp.set(16, sr);
         for (int c=0;c<2;c++) { po[c][0].rc(1594*2.2e-9, sr); po[c][1].sallenKey(820e-12, 680e-12, sr); po[c][2].sallenKey(1800e-12, 270e-12, sr); }
         size_t n = 1; while (n < sr*.007) n <<= 1; line.assign(n, 0.); mask = n-1; wp = 0; chPh = .1; chOn = 0;
@@ -115,22 +116,24 @@ public:
     int latency() const { return (taps-1)/2/os; }
     void noteOn(int n) {
         if (!held) lfoT = 0; int i = -1;
-        for (int k=0;k<6;k++) if (v[k].note == n && used[k]) { i = k; break; }                 // the voice that played this key last
-        if (i < 0) { for (int k=0;k<6;k++) { int q = (ptr+k)%6; if (!v[q].gate) { i = q; break; } } if (i < 0) i = ptr; ptr = (i+1)%6; }   // otherwise voices in rotation
+        const int N = p.voices > 6 ? VOICES : 6; for (int k=0;k<N;k++) if (v[k].note == n && used[k]) { i = k; break; }                 // the voice that played this key last
+        if (i < 0) { for (int k=0;k<N;k++) { int q = (ptr+k)%N; if (!v[q].gate) { i = q; break; } } if (i < 0) i = ptr%N; ptr = (i+1)%N; }   // otherwise voices in rotation
         Voice& x = v[i]; if (!x.gate) held++; x.note = n; used[i] = true; x.gate = true; x.stage = 1; const bool cold = !x.on; x.on = true; quiet = 0; if (cold) { control(x, false); x.env = 0; x.stage = 1; settle(x); } if (tight) control(x, true); }
     void noteOff(int n) { for (auto& x : v) if (x.gate && x.note == n) { x.gate = false; x.stage = 3; held--; } }
+    void releaseExtra() { for (int i=6;i<VOICES;i++) if (v[i].gate) { v[i].gate = false; v[i].stage = 3; held--; } }   // back to six voices
     void allOff() { for (auto& x : v) if (x.gate) { x.gate = false; x.stage = 3; } held = 0; }
     bool resting() const { return quiet > sr*.5; }                              // half a second of silence: the engine needs no more calls
     bool busy() const { for (auto& x : v) if (x.on) return true; return false; }
     void process(float* L, float* R, int n) { for (int i=0;i<n;i++) { double l, r; tick(l, r); L[i] = (float)l; R[i] = (float)r; } }
     void tick(double& L, double& R) {
-        if ((tickLeft -= 1/fs) <= 0) { tickLeft += TICK; if (tickLeft < 0) tickLeft = TICK; lfoTick(); for (auto& x : v) if (x.on) control(x, false); }
+        if ((tickLeft -= 1/fs) <= 0) { tickLeft += TICK; if (tickLeft < 0) tickLeft = TICK; if (p.lfoFast <= 1) lfoTick(); for (auto& x : v) if (x.on) control(x, false); }
+        if (p.lfoFast > 1 && (fastLeft -= 1/fs) <= 0) { fastLeft += TICK/16; if (fastLeft < 0) fastLeft = TICK/16; lfoStep(p.lfoFast/32.); for (auto& x : v) if (x.on) modulate(x); }   // small steps, or the fast LFO would be rough
         lfoT += 1/fs; const double dt = 1/fs; vol += (p.volume-vol)*.002;
         double cvb = (255-p.mix)/256*4.7, b1 = std::min(2*cvb, 5.1), b2 = std::clamp(8.33-2*cvb, -.7, 5.1);
         double Ib1 = std::max(b1-.56, 0.)/330e3, Ib2 = std::max(b2-.56, 0.)/330e3, rs = p.reso/256*4.7;
         double wip = rs*(22e3+47e3*p.resoTrim)/69e3, ibr = std::max(wip-.5, 0.)/2.21e6, i0 = ibr*(1+1/Voice::BR)/2/(1/(Voice::BF+1)+1/Voice::BR);
-        bool any = false; double iab0[6], X[6], opK[6]; const bool noise = p.wave2 == 3;
-        for (int i=0;i<6;i++) { Voice& x = v[i]; if (!x.on) continue; any = true;
+        bool any = false; double iab0[VOICES], X[VOICES], opK[VOICES]; const bool noise = p.wave2 == 3;
+        for (int i=0;i<VOICES;i++) { Voice& x = v[i]; if (!x.on) continue; any = true;
             x.cf += (x.cvF-x.cf)*(1-std::exp(-dt/1.39e-3)); iab0[i] = x.iab;
             const double gT = 1/560.+1/(6.8e3+4.7e3)+1/100e3+2/470e3, vc = (x.cf/(11.5e3)+15/100e3+(TUNE-15*p.brilliance)/470e3)/gT;
             x.iab = 2.41e-6*std::exp(-vc*36.481+x.dCut*p.variation*std::log(2.)/1200); { const double top = 4.0e-4, k = x.iab/top; if (k > .6) x.iab = top/std::pow(1+std::pow(k, -12.), 1/12.); } { // a whistle above 20 kHz cannot be heard, only its folded products: the feedback is held just under oscillation up there
@@ -145,7 +148,7 @@ public:
         for (int s=0;s<os;s++) {
             double sum = 0, nv = 0;
             if (noise && any) { rng = rng*1664525u+1013904223u; double wh = (int32_t)rng/2147483648.; nz += (wh-nz)*(1-std::exp(-2*PI*15400*h)); nv = nz*NOISE; }
-            for (int i=0;i<6;i++) { Voice& x = v[i]; if (!x.on) continue; const double f = (s+1.)/os;
+            for (int i=0;i<VOICES;i++) { Voice& x = v[i]; if (!x.on) continue; const double f = (s+1.)/os;
                 double r1, r2, i1 = x.a.tick(-1, 0, r1), i2 = x.b.tick(p.cross ? r1 : -1, p.cross, r2); if (noise) i2 = nv/16.7e3;
                 constexpr double Rn = 1/(1/56.+1/22e3+1/12e3);
                 double y1 = x.ca.run(i1*Rn), y2 = x.cb.run(i2*Rn), vs = x.vsum;
@@ -180,8 +183,10 @@ public:
 private:
     void settle(Voice& x) { constexpr double Rn = 1/(1/56.+1/22e3+1/12e3); x.ca.settle(x.a.now()*Rn, x.a.mean()*Rn); if (p.wave2 == 3) x.cb.settle(0, 0); else x.cb.settle(x.b.now()*Rn, x.b.mean()*Rn); x.cf = x.cvF; }
     void lfoTick() {
-        lfoHalf = !lfoHalf; if (!lfoHalf) return;                          // every second control tick
-        double st = 2*(.129+.0322*p.lfoRate)/44.03; lfoPos += lfoDir*st; bool turn = false;
+        lfoHalf = !lfoHalf; if (lfoHalf) lfoStep(1);                       // every second control tick
+    }
+    void lfoStep(double speed) {
+        double st = speed*2*(.129+.0322*p.lfoRate)/44.03; lfoPos += lfoDir*st; bool turn = false;
         if (lfoPos >= 1) { lfoPos = 1; lfoDir = -1; turn = true; } else if (lfoPos <= -1) { lfoPos = -1; lfoDir = 1; turn = true; }
         if (p.lfoWave == 0) lfoV = lfoPos; else if (p.lfoWave == 1) lfoV = lfoDir < 0 ? -1 : 1; else if (turn) { rng = rng*1664525u+1013904223u; lfoV = (int32_t)rng/2147483648.; }
     }
@@ -190,6 +195,9 @@ private:
         if (x.stage == 1) { double t = envTime(p.attack); x.env += TICK/std::max(t, TICK); if (x.env >= 1) { x.env = 1; x.stage = 2; } }
         else if (x.stage == 2) x.env = S+(x.env-S)*std::exp(-TICK/envTime(p.decay));
         else if (x.stage == 3) x.env *= std::exp(-TICK/envTime(p.release));
+        modulate(x);
+    }
+    void modulate(Voice& x) {
         double T = p.lfoDelay > 4 ? 2*envTime(p.lfoDelay) : 0, amp = T > 0 ? std::clamp((lfoT-T/4)/(T*.75), 0., 1.) : 1, lf = lfoV*amp, e = x.env;
         double pe = 2384*p.dcoEnv/255*(p.dcoEnvInv ? 1-e : e), pl = lf*p.dcoLfo/255*.1238, pw = lfoV*vibrato*.0145, base = 440*std::exp2((x.note-69)/12.+(p.tuneCents+bendCents)/1200);
         double f1 = base*std::exp2(p.range1-1+(p.env1 ? pe/1200 : 0))/(1-pw-(p.lfo1 ? pl : 0)), f2 = base*std::exp2(p.range2-1+(p.env2 ? pe/1200 : 0)+(p.tune2+p.fine2/100)/12)/(1-pw-(p.lfo2 ? pl : 0));
@@ -205,8 +213,8 @@ private:
         for (int c=0;c<2;c++) { double d = (3.53+(c ? -1 : 1)*1.91*tri)*1e-3*sr; int i = (int)d; double f = d-i; auto at = [&](int k) { return line[(wp-k)&mask]; }; double a = at(i-1), b = at(i), cc = at(i+1), dd = at(i+2);
             double y = b+.5*f*(cc-a+f*(2*a-5*b+4*cc-dd+f*(3*(b-cc)+dd-a))); o[c] = dry+chOn*.9*po[c][2].run(po[c][1].run(po[c][0].run(y)))*100/39; }
         wp = (wp+1)&mask; l = o[0]; r = o[1]; }
-    double fs = 48000, sr = 192000, h = 1/192000.; int os = 4; Voice v[6]; bool used[6] = {}; int ptr = 0, held = 0;
-    double tickLeft = 0, lfoPos = 0, lfoV = 0, lfoT = 0, nz = 0, quiet = 0, vol = 1, hpNow = -1, mixLp = 0, mixK = 1; int lfoDir = 1; bool lfoHalf = false; uint32_t rng = 22222;
+    double fs = 48000, sr = 192000, h = 1/192000.; int os = 4; Voice v[VOICES]; bool used[VOICES] = {}; int ptr = 0, held = 0;
+    double tickLeft = 0, fastLeft = 0, lfoPos = 0, lfoV = 0, lfoT = 0, nz = 0, quiet = 0, vol = 1, hpNow = -1, mixLp = 0, mixK = 1; int lfoDir = 1; bool lfoHalf = false; uint32_t rng = 22222;
     OnePoleHP hp, preHp; Biquad pre1, pre2, pre3, po[2][3]; std::vector<double> line, fir, hist[2]; size_t mask = 0, wp = 0; int taps = 1, hpos = 0; double chPh = 0, chOn = 0;
 };
 // a 21-byte tone to parameters
