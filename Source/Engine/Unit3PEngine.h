@@ -15,6 +15,7 @@ struct Params {                                    // knobs 0..255
     bool lfo1 = false, env1 = false, lfo2 = false, env2 = false, dcoEnvInv = false, vcfEnvInv = false;
     double dcoLfo = 0, dcoEnv = 0, mix = 128, hpf = 0, cutoff = 255, reso = 0, vcfLfo = 0, vcfEnv = 0, follow = 0;
     bool vcaGate = false; double level = 180;
+    bool glide = false; int glideTime = 60;            // portamento, with the timing of its successor: 0..127
     int voices = 6, lfoFast = 1;                       // extras: 12 voices; LFO speed times 1, 2, 4 or 8
     int lfoWave = 0; double lfoRate = 128, lfoDelay = 0;   // 0 triangle, 1 square, 2 random
     double chorusHz = 1/2.2;                         // speed of the chorus sweep; 2.2 s in the original
@@ -85,7 +86,7 @@ struct Biquad { double b0=1,b1=0,b2=0,a1=0,a2=0,z1=0,z2=0;
 struct Voice {
     static constexpr double IS = 1.4e-14, BF = 200, BR = 3;
     Dco a, b; OnePoleHP ca, cb, c110, c109; double u[4] = {0,0,0,0}, vsum = 0, xin = 0, e9 = 0, op = 0;
-    double env = 0, cf = 0, vx = 0, vb = 0, iab = 1e-9, cvF = 0, cvA = 0, rAvg = 1, I0 = 0; int stage = 0, note = 60, key = 24; bool gate = false, on = false; double dCut = 0, dGain = 1;
+    double env = 0, cf = 0, vx = 0, vb = 0, iab = 1e-9, cvF = 0, cvA = 0, rAvg = 1, I0 = 0; int stage = 0, note = 60, key = 24; bool gate = false, on = false; int gNow = -1, gWas = -1; double pitch = 24; double dCut = 0, dGain = 1;
     // transistor with a constant base current used as a resistor: current out of the emitter
     static inline double mixI(double ib, double u, double& g) { double r = std::exp(-u/VT), D = 1/(1/BF+r/BR), X = ib*D; double i = X*(1-r+1/BF); g = (X*r+i*D*r/BR)/VT; return i; }
     inline void deriv(const double* s, double in, double w, double* d) const {
@@ -114,11 +115,13 @@ public:
         hp = OnePoleHP(); hpNow = -1; mixLp = 0; mixK = 1-std::exp(-h/(10e3*330e-12)); tickLeft = 0; lfoPos = 0; lfoDir = 1; lfoV = 0; lfoT = 0; ptr = 0; nz = 0; quiet = 0; held = 0; vol = p.volume;
     }
     int latency() const { return (taps-1)/2/os; }
-    void noteOn(int n) {
+    // slot: play on this voice; from: glide from this key instead of the voice's own last pitch
+    void noteOn(int n, int slot = -1, int from = -1) {
         if (!held) lfoT = 0; int i = -1;
         const int N = p.voices > 6 ? VOICES : 6; for (int k=0;k<N;k++) if (v[k].note == n && used[k]) { i = k; break; }                 // the voice that played this key last
+        if (slot >= 0) i = slot%N;
         if (i < 0) { for (int k=0;k<N;k++) { int q = (ptr+k)%N; if (!v[q].gate) { i = q; break; } } if (i < 0) i = ptr%N; ptr = (i+1)%N; }   // otherwise voices in rotation
-        Voice& x = v[i]; if (!x.gate) held++; x.note = n; used[i] = true; x.gate = true; x.stage = 1; const bool cold = !x.on; x.on = true; quiet = 0; if (cold) { control(x, false); x.env = 0; x.stage = 1; settle(x); } if (tight) control(x, true); }
+        Voice& x = v[i]; if (!x.gate) held++; x.note = n; if (from >= 0) x.gNow = x.gWas = from*256; if (!p.glide || x.gNow < 0) x.gNow = x.gWas = n*256; x.pitch = x.gNow/256.; used[i] = true; x.gate = true; x.stage = 1; const bool cold = !x.on; x.on = true; quiet = 0; if (cold) { control(x, false); x.env = 0; x.stage = 1; settle(x); } if (tight) control(x, true); }
     void noteOff(int n) { for (auto& x : v) if (x.gate && x.note == n) { x.gate = false; x.stage = 3; held--; } }
     void releaseExtra() { for (int i=6;i<VOICES;i++) if (v[i].gate) { v[i].gate = false; v[i].stage = 3; held--; } }   // back to six voices
     void allOff() { for (auto& x : v) if (x.gate) { x.gate = false; x.stage = 3; } held = 0; }
@@ -127,7 +130,9 @@ public:
     void process(float* L, float* R, int n) { for (int i=0;i<n;i++) { double l, r; tick(l, r); L[i] = (float)l; R[i] = (float)r; } }
     void tick(double& L, double& R) {
         if ((tickLeft -= 1/fs) <= 0) { tickLeft += TICK; if (tickLeft < 0) tickLeft = TICK; if (p.lfoFast <= 1) lfoTick(); for (auto& x : v) if (x.on) control(x, false); }
-        if (p.lfoFast > 1 && (fastLeft -= 1/fs) <= 0) { fastLeft += TICK/16; if (fastLeft < 0) fastLeft = TICK/16; lfoStep(p.lfoFast/32.); for (auto& x : v) if (x.on) modulate(x); }   // small steps, or the fast LFO would be rough
+        if ((p.lfoFast > 1 || p.glide) && (fastLeft -= 1/fs) <= 0) { fastLeft += TICK/16; if (fastLeft < 0) fastLeft = TICK/16; if (p.lfoFast > 1) lfoStep(p.lfoFast/32.);
+            if ((glideAt += TICK/16/.01101) >= 1) { glideAt -= 1; for (auto& x : v) glideStep(x); }
+            for (auto& x : v) if (x.on) { const double q = p.glide ? (x.gWas+(x.gNow-x.gWas)*glideAt)/256. : x.note; const bool moved = q != x.pitch; x.pitch = q; if (moved || p.lfoFast > 1) modulate(x); } }   // small steps, or the fast LFO would be rough
         lfoT += 1/fs; const double dt = 1/fs; vol += (p.volume-vol)*.002;
         double cvb = (255-p.mix)/256*4.7, b1 = std::min(2*cvb, 5.1), b2 = std::clamp(8.33-2*cvb, -.7, 5.1);
         double Ib1 = std::max(b1-.56, 0.)/330e3, Ib2 = std::max(b2-.56, 0.)/330e3, rs = p.reso/256*4.7;
@@ -197,9 +202,15 @@ private:
         else if (x.stage == 3) x.env *= std::exp(-TICK/envTime(p.release));
         modulate(x);
     }
+    // Portamento: every 11 ms the pitch covers a part of the way that is left. Upwards the aim is a semitone too high, and it stops at the key.
+    // Same integer steps as the original program; between them the pitch is drawn as a line.
+    void glideStep(Voice& x) {
+        if (x.gNow < 0) return; x.gWas = x.gNow; const int to = x.note*256; if (!p.glide) { x.gNow = x.gWas = to; return; } if (x.gNow == to) return;
+        const int k = (int)(65535*std::exp(-.06056*(((p.glideTime*400)>>8)>>1))+.5), d = std::abs(to-x.gNow)+(to > x.gNow ? 255 : 0), hi = d>>8, lo = d&255, s = std::max(1, (hi*(k&255)>>8)+(lo*(k>>8)>>8)+hi*(k>>8));
+        x.gNow = to > x.gNow ? std::min(to, x.gNow+s) : std::max(to, x.gNow-s); }
     void modulate(Voice& x) {
         double T = p.lfoDelay > 4 ? 2*envTime(p.lfoDelay) : 0, amp = T > 0 ? std::clamp((lfoT-T/4)/(T*.75), 0., 1.) : 1, lf = lfoV*amp, e = x.env;
-        double pe = 2384*p.dcoEnv/255*(p.dcoEnvInv ? 1-e : e), pl = lf*p.dcoLfo/255*.1238, pw = lfoV*vibrato*.0145, base = 440*std::exp2((x.note-69)/12.+(p.tuneCents+bendCents)/1200);
+        double pe = 2384*p.dcoEnv/255*(p.dcoEnvInv ? 1-e : e), pl = lf*p.dcoLfo/255*.1238, pw = lfoV*vibrato*.0145, base = 440*std::exp2(((p.glide ? x.pitch : x.note)-69)/12.+(p.tuneCents+bendCents)/1200);
         double f1 = base*std::exp2(p.range1-1+(p.env1 ? pe/1200 : 0))/(1-pw-(p.lfo1 ? pl : 0)), f2 = base*std::exp2(p.range2-1+(p.env2 ? pe/1200 : 0)+(p.tune2+p.fine2/100)/12)/(1-pw-(p.lfo2 ? pl : 0));
         auto cv = [](double f, int w) { return w == 1 ? 4.6967 : std::clamp(.12722*f/261.626-.0033, 0., 4.6967); };
         x.a.set(f1, cv(f1, p.wave1), p.wave1, sr); const int w2 = p.wave2 == 3 ? 0 : p.cross == 2 && p.wave2 == 2 ? 1 : p.wave2; x.b.set(f2, cv(f2, w2), w2, sr);   // METAL turns the square into a pulse, as in the original
@@ -214,7 +225,7 @@ private:
             double y = b+.5*f*(cc-a+f*(2*a-5*b+4*cc-dd+f*(3*(b-cc)+dd-a))); o[c] = dry+chOn*.9*po[c][2].run(po[c][1].run(po[c][0].run(y)))*100/39; }
         wp = (wp+1)&mask; l = o[0]; r = o[1]; }
     double fs = 48000, sr = 192000, h = 1/192000.; int os = 4; Voice v[VOICES]; bool used[VOICES] = {}; int ptr = 0, held = 0;
-    double tickLeft = 0, fastLeft = 0, lfoPos = 0, lfoV = 0, lfoT = 0, nz = 0, quiet = 0, vol = 1, hpNow = -1, mixLp = 0, mixK = 1; int lfoDir = 1; bool lfoHalf = false; uint32_t rng = 22222;
+    double tickLeft = 0, fastLeft = 0, glideAt = 0, lfoPos = 0, lfoV = 0, lfoT = 0, nz = 0, quiet = 0, vol = 1, hpNow = -1, mixLp = 0, mixK = 1; int lfoDir = 1; bool lfoHalf = false; uint32_t rng = 22222;
     OnePoleHP hp, preHp; Biquad pre1, pre2, pre3, po[2][3]; std::vector<double> line, fir, hist[2]; size_t mask = 0, wp = 0; int taps = 1, hpos = 0; double chPh = 0, chOn = 0;
 };
 // a 21-byte tone to parameters

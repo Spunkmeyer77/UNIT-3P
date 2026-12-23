@@ -7,7 +7,7 @@ static constexpr int CHUNK = 16;   // samples between control updates
 
 const char* const* Unit3PProcessor::order() {
     static const char* const o[] = { ids::range1, ids::wave1, ids::lfo1, ids::env1, ids::range2, ids::wave2, ids::cross, ids::tune2, ids::fine2, ids::lfo2, ids::env2, ids::dcoLfo, ids::dcoEnv, ids::dcoPol, ids::mix, ids::hpf, ids::cutoff, ids::reso, ids::vcfLfo, ids::vcfEnv, ids::vcfPol, ids::follow, ids::vcaMode, ids::level, ids::chorus, ids::lfoWave, ids::lfoDelay, ids::lfoRate, ids::attack, ids::decay, ids::sustain, ids::release,
-        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim, ids::chorusRate, ids::chord, ids::lfoTrigger, ids::lfoFast, ids::voices };
+        ids::volume, ids::tune, ids::brilliance, ids::hold, ids::transpose, ids::bendRange, ids::seqRun, ids::seqRate, ids::seqPattern, ids::seqSwing, ids::seqGate, ids::seqSync, ids::seqBpm, ids::resoTrim, ids::chorusRate, ids::chord, ids::lfoTrigger, ids::lfoFast, ids::voices, ids::glide, ids::glideTime };
     static_assert(numElementsInArray(o) == COUNT && (int)P::Count == COUNT && (int)P::Volume == SOUND && SOUND+1 == unit3p::SEQ_LOCKS); return o; }
 
 APVTS::ParameterLayout Unit3PProcessor::layout() {
@@ -33,6 +33,7 @@ APVTS::ParameterLayout Unit3PProcessor::layout() {
     { NormalisableRange<float> r(.125f, 3.3333f); r.setSkewForCentre(1/2.2f);       // the original speed is in the middle
       l.add(std::make_unique<AudioParameterFloat>(ParameterID { ids::chorusRate, 1 }, "Chorus Rate", r, 1/2.2f, AudioParameterFloatAttributes().withStringFromValueFunction([](float v, int) { return std::abs(1/v-2.2f) < .012f ? String("ORIGINAL 2.2 SEC") : String(1/v, 2) + " SEC"; }).withValueFromStringFunction([](const String& s) { return 1/jmax(.1f, s.retainCharacters("0123456789.").getFloatValue()); }))); }
     pick(ids::chord, "Chord Memory", { "OFF", "ON" }, 0); pick(ids::lfoTrigger, "LFO Trigger", { "OFF", "ON" }, 0); pick(ids::lfoFast, "Fast LFO", { "NORMAL", "X 2", "X 4", "X 8" }, 0); pick(ids::voices, "Voices", { "6 VOICES", "12 VOICES" }, 0);
+    pick(ids::glide, "Glide", { "OFF", "POLY", "SOLO" }, 0); knob(ids::glideTime, "Glide Time", 0, 10, 4, .01f, num);
     return l;
 }
 Unit3PProcessor::Unit3PProcessor() : AudioProcessor(BusesProperties().withOutput("Output", AudioChannelSet::stereo(), true)), state(*this, nullptr, "UNIT3P", layout()), presets(*this) {
@@ -51,7 +52,7 @@ void Unit3PProcessor::readControls(bool jump) {
     p.range1 = (int)g(P::Range1); p.range2 = (int)g(P::Range2); p.wave1 = (int)g(P::Wave1); p.wave2 = (int)g(P::Wave2); p.cross = (int)g(P::Cross); p.lfo1 = on(P::Lfo1); p.env1 = on(P::Env1); p.lfo2 = on(P::Lfo2); p.env2 = on(P::Env2);
     p.dcoEnvInv = on(P::DcoPol); p.vcfEnvInv = on(P::VcfPol); p.vcaGate = on(P::VcaMode); p.chorus = on(P::Chorus); p.lfoWave = (int)g(P::LfoWave);
     to(p.tune2, g(P::Tune2)); to(p.fine2, g(P::Fine2)); to(p.dcoLfo, g(P::DcoLfo)*K); to(p.dcoEnv, g(P::DcoEnv)*K); to(p.mix, g(P::Mix)*K); to(p.hpf, g(P::Hpf)*K); to(p.cutoff, g(P::Cutoff)*K); to(p.reso, g(P::Reso)*K); to(p.vcfLfo, g(P::VcfLfo)*K); to(p.vcfEnv, g(P::VcfEnv)*K); to(p.follow, g(P::Follow)*K); to(p.level, g(P::Level)*K);
-    p.lfoFast = 1 << jlimit(0, 3, (int)g(P::LfoFast)); if (const int n = on(P::Voices) ? 12 : 6; n != p.voices) { if (n < p.voices) engine.releaseExtra(); p.voices = n; } p.lfoDelay = g(P::LfoDelay)*K; p.lfoRate = g(P::LfoRate)*K; p.attack = g(P::Attack)*K; p.decay = g(P::Decay)*K; to(p.sustain, g(P::Sustain)*K); p.release = g(P::Release)*K;
+    p.glide = value(P::Glide) > .5f; p.glideTime = roundToInt(g(P::GlideTime)*12.7); p.lfoFast = 1 << jlimit(0, 3, (int)g(P::LfoFast)); if (const int n = on(P::Voices) ? 12 : 6; n != p.voices) { if (n < p.voices) engine.releaseExtra(); p.voices = n; } p.lfoDelay = g(P::LfoDelay)*K; p.lfoRate = g(P::LfoRate)*K; p.attack = g(P::Attack)*K; p.decay = g(P::Decay)*K; to(p.sustain, g(P::Sustain)*K); p.release = g(P::Release)*K;
     to(p.tuneCents, g(P::Tune)); to(p.brilliance, g(P::Brilliance)/5); to(p.resoTrim, g(P::ResoTrim)/100); to(p.chorusHz, g(P::ChorusRate)); static const double range[] = { 2, 4, 7 }; to(engine.bendCents, bendWheel.load()*range[jlimit(0, 2, (int)g(P::BendRange))]*100); to(engine.vibrato, modWheel.load());
     // LFO TRIG as in the original firmware: held, the LFO moves both oscillators with the patch's depth, rate and delay; let go, neither,
     // even if the patch had vibrato, until another patch is chosen or an LFO switch is moved.
@@ -69,15 +70,18 @@ String Unit3PProcessor::chordName() const {
     std::vector<int> v; for (int o : unpackChord(chordBits)) if (std::find(v.begin(), v.end(), o%12) == v.end()) v.push_back(o%12); std::sort(v.begin(), v.end()); String k; for (int o : v) k << o << " ";
     static const std::pair<const char*, const char*> names[] = { { "0 4 7 ", "MAJOR" }, { "0 3 7 ", "MINOR" }, { "0 3 7 10 ", "MINOR 7" }, { "0 2 3 7 10 ", "MINOR 9" }, { "0 2 3 7 ", "MINOR ADD 9" }, { "0 4 7 10 ", "7" }, { "0 4 7 11 ", "MAJOR 7" }, { "0 2 4 7 11 ", "MAJOR 9" }, { "0 2 4 7 10 ", "9" }, { "0 2 7 ", "SUS 2" }, { "0 5 7 ", "SUS 4" }, { "0 7 ", "FIFTH" }, { "0 3 6 ", "DIM" }, { "0 3 6 9 ", "DIM 7" }, { "0 4 8 ", "AUG" }, { "0 4 7 9 ", "6" }, { "0 3 7 9 ", "MINOR 6" }, { "0 3 5 7 10 ", "MINOR 11" }, { "0 ", "OCTAVES" } };
     for (auto& n : names) if (k == n.first) return n.second; StringArray a; for (int o : unpackChord(chordBits)) a.add(o ? "+" + String(o) : String("0")); return a.joinIntoString(" "); }
-Chord Unit3PProcessor::chordNotes(int key) const { Chord v = unpackChord(chordBits); if (v.size == 0) v.push_back(0); const int t = key+roundToInt(raw[P::Transpose]->load()); for (auto& o : v) o = jlimit(0, 127, o+t); return v; }
+Chord Unit3PProcessor::chordNotes(int key) const { Chord v = unpackChord(chordBits); if (v.size == 0) v.push_back(0); if (raw[P::Chord]->load() < .5f) { v = {}; v.push_back(0); } const int t = key+roundToInt(raw[P::Transpose]->load()); for (auto& o : v) o = jlimit(0, 127, o+t); return v; }
 std::vector<int> Unit3PProcessor::soundingNotes() const { std::vector<int> v; for (int i=0;i<unit3p::Engine::VOICES;i++) if (engine.voice(i).gate) v.push_back(engine.voice(i).note); std::sort(v.begin(), v.end()); return v; }
 void Unit3PProcessor::chordStop() { for (int i=0;i<chordCount;i++) engine.noteOff(chordOut[(size_t)i]); chordCount = 0; chordKey = -1; }
-void Unit3PProcessor::chordPlay(int key) { chordStop(); chordKey = key; for (int o : chordNotes(key)) { chordOut[(size_t)chordCount++] = o; engine.noteOff(o); engine.noteOn(o); } }
+void Unit3PProcessor::chordPlay(int key) { chordStop(); chordKey = key; const bool glide = raw[P::Glide]->load() > .5f;       // gliding, each note of the chord keeps its voice and slides from its last pitch
+    for (int o : chordNotes(key)) { chordOut[(size_t)chordCount++] = o; engine.noteOff(o); if (glide) engine.noteOn(o, chordCount-1); else engine.noteOn(o); } }
 void Unit3PProcessor::readChord() {
-    const bool given = chordChanged.exchange(false) || loadingSound, want = raw[P::Chord]->load() > .5f; if (want == chordMode) return; chordMode = want;
+    const bool given = chordChanged.exchange(false) || loadingSound, chord = raw[P::Chord]->load() > .5f, solo = raw[P::Glide]->load() > 1.5f, want = chord || solo; if (want == chordMode && chord == wasChord) return;
+    const bool learn = chord && !wasChord && !given, was = chordMode; wasChord = chord; chordMode = want;
+    if (was && want) { ChordNotes v; if (learn) for (int i=0;i<128;i++) if (down[(size_t)i]) v.push_back(i); chordStop(); if (v.size > 0) { const int low = v.note[0]; for (int& n : v) n -= low; chordBits = packChord(v); chordPlay(low); chordKey = LEARNT; } pressed.fill(0); return; }     // between SOLO and CHORD MEMORY
     if (want) {
         Chord v; for (int i=0;i<128;i++) if ((down[(size_t)i] || kept[(size_t)i]) && sent[(size_t)i] >= 0) v.push_back(i);
-        if (!given && v.size > 0) { const int low = v.note[0]; chordCount = 0; for (auto& n : v) { chordOut[(size_t)chordCount++] = sent[(size_t)n]; sent[(size_t)n] = -1; n -= low; } chordBits = packChord(v); chordKey = LEARNT; }   // the chord goes on sounding until its keys are up
+        if (learn && v.size > 0) { const int low = v.note[0]; chordCount = 0; for (auto& n : v) { chordOut[(size_t)chordCount++] = sent[(size_t)n]; sent[(size_t)n] = -1; n -= low; } chordBits = packChord(v); chordKey = LEARNT; }   // the chord goes on sounding until its keys are up
         for (int i=0;i<128;i++) if (sent[(size_t)i] >= 0) { engine.noteOff(sent[(size_t)i]); sent[(size_t)i] = -1; } pressed.fill(0); }
     else { chordStop(); down.reset(); kept.reset(); }
 }
@@ -98,6 +102,7 @@ void Unit3PProcessor::midi(const MidiMessage& m) {
         if (recording) { if (player.running() && recStart[(size_t)n] >= 0) { const int len = (int)std::llround(player.position()-recStart[(size_t)n]); if (len > 1) { if (chordMode) for (int o : chordNotes(n)) push({ 1, recStep[(size_t)n], o, len }); else push({ 1, recStep[(size_t)n], jlimit(0, 127, n+roundToInt(raw[P::Transpose]->load())), len }); } } else if (recHeld > 0 && --recHeld == 0) push({ 2, 0, 0, 0 }); } recStart[(size_t)n] = -1; }
     else if (m.isPitchWheel()) bendWheel = jlimit(-1.f, 1.f, (float)(m.getPitchWheelValue()-8192)/8191.f);
     else if (m.isController() && m.getControllerNumber() == 1) modWheel = (float)m.getControllerValue()/127.f;
+    else if (m.isController() && m.getControllerNumber() == 5) ccGlideTime = m.getControllerValue(); else if (m.isController() && m.getControllerNumber() == 65) ccGlide = m.getControllerValue() >= 64 ? 1 : 0;
     else if (m.isController() && m.getControllerNumber() == 64) { pedal = m.getControllerValue() >= 64; if (!pedal && !holding) { for (int i=0;i<128;i++) if (kept[(size_t)i]) keyOff(i); kept.reset(); } }
     else if (m.isAllNotesOff() || m.isAllSoundOff()) allOff();
 }
@@ -105,7 +110,7 @@ void Unit3PProcessor::readHost() {
     hostTempo = hostRuns = false; if (auto* h = getPlayHead()) if (auto at = h->getPosition()) { if (auto b = at->getBpm(); b && *b > 1) { bpm = *b; hostTempo = true; hostBpm = bpm; } if (auto q = at->getPpqPosition(); q && hostTempo && at->getIsPlaying()) { hostRuns = true; ppq = *q; } } }
 
 void Unit3PProcessor::render(float* L, float* R, int n) {
-    auto off = [this](int k) { engine.noteOff(k); }; auto on = [this](int k) { engine.noteOff(k); engine.noteOn(k); }; auto fresh = [this] { const auto* s = player.current(live); const auto* next = s && s->locked() ? s : nullptr; if (next || locks) { locks = next; readControls(true); } };
+    auto off = [this](int k) { engine.noteOff(k); }; const bool solo = raw[P::Glide]->load() > 1.5f; auto on = [this, solo](int k) { engine.noteOff(k); engine.noteOn(k, solo ? 0 : -1); }; auto fresh = [this] { const auto* s = player.current(live); const auto* next = s && s->locked() ? s : nullptr; if (next || locks) { locks = next; readControls(true); } };
     const bool daw = value(P::SeqSync) > .5f && hostTempo, run = value(P::SeqRun) > .5f && (!daw || hostRuns); const double swing = value(P::SeqSwing)/100, gateLen = value(P::SeqGate)/100, base = unit3p::seqRate((int)value(P::SeqRate)).perBeat, tempo = daw ? bpm : value(P::SeqBpm); const int wanted = (int)value(P::SeqPat);
     if (!run) { if (player.running()) { player.stop(off); if (locks) { locks = nullptr; readControls(true); } } }
     else if (!player.running() || (daw && (jumped || lastRate != base)) || daw != wasHost) player.start(daw ? ppq*base : 0, wanted, swing, off);
@@ -139,6 +144,7 @@ void Unit3PProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& event
 void Unit3PProcessor::push(Rec r) { int a, b, c, d; fifo.prepareToWrite(1, a, b, c, d); if (b > 0) fifoData[(size_t)a] = r; else if (d > 0) fifoData[(size_t)c] = r; fifo.finishedWrite(b+d); }
 void Unit3PProcessor::edit(const std::function<void(unit3p::SeqPattern&)>& f) { { const ScopedLock l(seqLock); f(seq.pattern[(size_t)pattern()]); } seqVersion++; }
 void Unit3PProcessor::timerCallback() {
+    if (const int c = ccGlideTime.exchange(-1); c >= 0) set(ids::glideTime, (float)c/12.7f); if (const int c = ccGlide.exchange(-1); c >= 0 && (c > 0) != (raw[P::Glide]->load() > .5f)) set(ids::glide, (float)c);
     if (const int t = learned.exchange(-100); t > -100) set(ids::transpose, (float)t);
     if (fifo.getNumReady() == 0) return; int a, b, c, d; fifo.prepareToRead(fifo.getNumReady(), a, b, c, d); std::vector<Rec> in; for (int i=0;i<b;i++) in.push_back(fifoData[(size_t)(a+i)]); for (int i=0;i<d;i++) in.push_back(fifoData[(size_t)(c+i)]); fifo.finishedRead(b+d);
     edit([&](unit3p::SeqPattern& p) { for (auto& r : in) { if (r.type == 0) unit3p::SeqData::add(p, jlimit(0, p.length-1, r.step < 0 ? selected.load() : r.step), r.note); else if (r.type == 2) selected = (selected+1)%p.length;
