@@ -6,7 +6,7 @@ public:
     explicit Unit3PEditor(Unit3PProcessor&); ~Unit3PEditor() override;
     void paint(juce::Graphics& g) override { g.fillAll(look::back); } void resized() override;
     static constexpr int W = 1964, H = 801, DRAWER = 366;
-    void openSequencer(bool); void openAbout(bool); void openBrowser(bool); Browser& browserView() { return browser; } SeqView& seqView() { return seq; } juce::Component& panelView() { return panel; } juce::OwnedArray<juce::Component>& parts() { return controls; } Lcd& display() { return lcd; }
+    void openSequencer(bool); void toggleSequencer(); void openAbout(bool); void openBrowser(bool); Browser& browserView() { return browser; } SeqView& seqView() { return seq; } juce::Component& panelView() { return panel; } juce::OwnedArray<juce::Component>& parts() { return controls; } Lcd& display() { return lcd; }
     void step(int); void setBank(int b) { bank = b; } int bankShown() const { return bank; } void writeMode(bool); bool userBank() const { return bank == 2 || bank == 3; }
 private:
     struct About; void timerCallback() override; void limitsFor(bool open); int height() const { return H+(proc.seqOpen ? DRAWER : 0); }
