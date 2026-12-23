@@ -82,9 +82,9 @@ void Unit3PProcessor::readChord() {
     else { chordStop(); down.reset(); kept.reset(); }
 }
 void Unit3PProcessor::keyOn(int n) {
-    if (chordMode) { pressed[(size_t)n] = ++presses; chordPlay(n); if (recording) { const bool run = player.running(); recStart[(size_t)n] = run ? player.position() : -1; recStep[(size_t)n] = run ? player.nearest() : 0; if (!run) recHeld++; for (int i=0;i<chordCount;i++) push({ 0, run ? recStep[(size_t)n] : selected.load(), chordOut[(size_t)i], 1 }); } return; }
+    if (chordMode) { pressed[(size_t)n] = ++presses; chordPlay(n); if (recording) { const bool run = player.running(); recStart[(size_t)n] = run ? player.position() : -1; recStep[(size_t)n] = run ? player.nearest() : 0; if (!run) recHeld++; for (int i=0;i<chordCount;i++) push({ 0, run ? recStep[(size_t)n] : -1, chordOut[(size_t)i], 1 }); } return; }
     const int out = jlimit(0, 127, n+roundToInt(raw[P::Transpose]->load())); if (sent[(size_t)n] >= 0) engine.noteOff(sent[(size_t)n]); sent[(size_t)n] = out; engine.noteOff(out); engine.noteOn(out);
-    if (!recording) return; if (player.running()) { recStart[(size_t)n] = player.position(); recStep[(size_t)n] = player.nearest(); push({ 0, recStep[(size_t)n], out, 1 }); } else { recStart[(size_t)n] = -1; recHeld++; push({ 0, selected, out, 1 }); } }
+    if (!recording) return; if (player.running()) { recStart[(size_t)n] = player.position(); recStep[(size_t)n] = player.nearest(); push({ 0, recStep[(size_t)n], out, 1 }); } else { recStart[(size_t)n] = -1; recHeld++; push({ 0, -1, out, 1 }); } }
 void Unit3PProcessor::keyOff(int n) {
     if (chordMode) { pressed[(size_t)n] = 0; if (chordKey == LEARNT) { if (down.none()) chordStop(); return; } if (n != chordKey) return; int next = -1; for (int i=0;i<128;i++) if (down[(size_t)i] && pressed[(size_t)i] > (next < 0 ? 0u : pressed[(size_t)next])) next = i; if (next >= 0) chordPlay(next); else chordStop(); return; }   // back to the latest key still held
     if (sent[(size_t)n] >= 0) engine.noteOff(sent[(size_t)n]); sent[(size_t)n] = -1; }
@@ -141,7 +141,7 @@ void Unit3PProcessor::edit(const std::function<void(unit3p::SeqPattern&)>& f) { 
 void Unit3PProcessor::timerCallback() {
     if (const int t = learned.exchange(-100); t > -100) set(ids::transpose, (float)t);
     if (fifo.getNumReady() == 0) return; int a, b, c, d; fifo.prepareToRead(fifo.getNumReady(), a, b, c, d); std::vector<Rec> in; for (int i=0;i<b;i++) in.push_back(fifoData[(size_t)(a+i)]); for (int i=0;i<d;i++) in.push_back(fifoData[(size_t)(c+i)]); fifo.finishedRead(b+d);
-    edit([&](unit3p::SeqPattern& p) { for (auto& r : in) { if (r.type == 0) unit3p::SeqData::add(p, jlimit(0, p.length-1, r.step), r.note); else if (r.type == 2) selected = (selected+1)%p.length;
+    edit([&](unit3p::SeqPattern& p) { for (auto& r : in) { if (r.type == 0) unit3p::SeqData::add(p, jlimit(0, p.length-1, r.step < 0 ? selected.load() : r.step), r.note); else if (r.type == 2) selected = (selected+1)%p.length;
         else { auto& s = p.step[(size_t)jlimit(0, p.length-1, r.step)]; for (size_t i=0;i<unit3p::SEQ_NOTES;i++) if (s.note[i] == r.note) s.length[i] = (uint8_t)jlimit(1, p.length-jlimit(0, p.length-1, r.step), r.length); } } });
 }
 static std::vector<std::string> lockIds() { std::vector<std::string> v; for (int i=0;i<Unit3PProcessor::SOUND;i++) v.push_back(Unit3PProcessor::order()[i]); v.push_back("stepRate"); return v; }
