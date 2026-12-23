@@ -1,0 +1,385 @@
+# Factory sounds of UNIT 3P. [place|name], then id=value; anything not mentioned keeps its default
+[A-1|Silver Strings]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=-0.11 fine2=11.7 lfo2=0 env2=0 dcoLfo=3.25 dcoEnv=3.49 dcoPol=0
+mix=4.75 hpf=0.67 cutoff=5.33 reso=0.00 vcfLfo=0.00 vcfEnv=0.86 vcfPol=0 follow=6.71 vcaMode=0 level=3.37 chorus=1
+lfoWave=0 lfoDelay=0.82 lfoRate=7.84 attack=1.96 decay=2.86 sustain=8.43 release=2.75
+[A-2|Velvet Strings]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.05 fine2=-17.6 lfo2=0 env2=0 dcoLfo=2.00 dcoEnv=0.00 dcoPol=1
+mix=4.94 hpf=0.00 cutoff=6.04 reso=0.00 vcfLfo=0.00 vcfEnv=0.67 vcfPol=0 follow=4.63 vcaMode=0 level=2.78 chorus=1
+lfoWave=0 lfoDelay=1.88 lfoRate=8.16 attack=2.47 decay=2.43 sustain=7.65 release=2.20
+[A-3|Chapel Organ]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.05 fine2=-26.2 lfo2=0 env2=0 dcoLfo=4.04 dcoEnv=0.00 dcoPol=0
+mix=4.82 hpf=0.00 cutoff=2.43 reso=9.96 vcfLfo=0.00 vcfEnv=0.98 vcfPol=0 follow=9.88 vcaMode=1 level=4.43 chorus=1
+lfoWave=0 lfoDelay=2.43 lfoRate=7.14 attack=0.00 decay=0.00 sustain=0.00 release=0.00
+[A-4|Drawbar Organ]
+range1=0 wave1=2 lfo1=0 env1=0 range2=2 wave2=2 cross=1 tune2=0.27 fine2=-21.5 lfo2=0 env2=0 dcoLfo=3.69 dcoEnv=0.00 dcoPol=0
+mix=4.82 hpf=0.00 cutoff=3.29 reso=4.82 vcfLfo=0.00 vcfEnv=1.37 vcfPol=0 follow=9.88 vcaMode=1 level=3.61 chorus=1
+lfoWave=0 lfoDelay=0.27 lfoRate=5.80 attack=0.00 decay=0.00 sustain=0.00 release=0.00
+[A-5|Glass Organ]
+range1=0 wave1=0 lfo1=0 env1=0 range2=2 wave2=0 cross=1 tune2=-0.11 fine2=-6.2 lfo2=0 env2=0 dcoLfo=4.75 dcoEnv=0.00 dcoPol=0
+mix=7.49 hpf=0.00 cutoff=4.86 reso=0.00 vcfLfo=0.00 vcfEnv=0.47 vcfPol=0 follow=5.14 vcaMode=0 level=4.86 chorus=1
+lfoWave=0 lfoDelay=1.65 lfoRate=8.00 attack=1.53 decay=7.53 sustain=7.88 release=2.20
+[A-6|Bright Brass]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.05 fine2=-12.9 lfo2=0 env2=0 dcoLfo=4.75 dcoEnv=0.39 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=0.00 reso=0.00 vcfLfo=0.00 vcfEnv=9.96 vcfPol=0 follow=4.12 vcaMode=0 level=3.80 chorus=0
+lfoWave=0 lfoDelay=1.29 lfoRate=5.96 attack=1.61 decay=2.00 sustain=6.16 release=1.45
+[A-7|Warm Brass]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.27 fine2=-12.5 lfo2=0 env2=0 dcoLfo=5.76 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=1.65 cutoff=0.00 reso=0.00 vcfLfo=0.00 vcfEnv=5.69 vcfPol=0 follow=4.39 vcaMode=0 level=3.73 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=5.88 attack=1.84 decay=2.67 sustain=4.94 release=2.35
+[A-8|Amber Piano]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=2 cross=1 tune2=-5.16 fine2=-10.9 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=5.14 dcoPol=0
+mix=9.88 hpf=5.84 cutoff=0.00 reso=4.98 vcfLfo=2.47 vcfEnv=4.55 vcfPol=0 follow=3.41 vcaMode=0 level=9.92 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=1.14 attack=0.00 decay=7.53 sustain=5.29 release=1.22
+[A-9|Night Piano]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=2 cross=1 tune2=-8.22 fine2=-11.7 lfo2=0 env2=0 dcoLfo=2.43 dcoEnv=0.00 dcoPol=0
+mix=9.96 hpf=3.88 cutoff=4.20 reso=1.61 vcfLfo=0.00 vcfEnv=1.10 vcfPol=0 follow=3.80 vcaMode=0 level=5.14 chorus=1
+lfoWave=0 lfoDelay=0.75 lfoRate=8.16 attack=0.00 decay=4.51 sustain=2.75 release=2.27
+[A-10|Pocket Clav]
+range1=0 wave1=2 lfo1=0 env1=0 range2=0 wave2=2 cross=1 tune2=-9.72 fine2=-37.9 lfo2=0 env2=0 dcoLfo=1.49 dcoEnv=0.00 dcoPol=0
+mix=9.96 hpf=4.47 cutoff=2.47 reso=0.00 vcfLfo=0.00 vcfEnv=5.06 vcfPol=0 follow=5.10 vcaMode=0 level=3.29 chorus=0
+lfoWave=0 lfoDelay=0.59 lfoRate=5.61 attack=0.00 decay=7.14 sustain=1.73 release=1.18
+[A-11|Old Harpsichord]
+range1=1 wave1=0 lfo1=0 env1=0 range2=2 wave2=0 cross=0 tune2=0.00 fine2=-19.1 lfo2=0 env2=0 dcoLfo=1.22 dcoEnv=0.00 dcoPol=0
+mix=6.86 hpf=9.25 cutoff=9.96 reso=6.12 vcfLfo=0.00 vcfEnv=1.49 vcfPol=0 follow=5.10 vcaMode=0 level=8.51 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=7.80 attack=0.00 decay=4.71 sustain=0.00 release=0.94
+[A-12|Soft Vibes]
+range1=1 wave1=2 lfo1=0 env1=0 range2=2 wave2=2 cross=0 tune2=7.02 fine2=-5.1 lfo2=0 env2=0 dcoLfo=3.61 dcoEnv=0.00 dcoPol=0
+mix=5.49 hpf=0.00 cutoff=1.61 reso=0.00 vcfLfo=2.47 vcfEnv=3.10 vcfPol=0 follow=4.04 vcaMode=0 level=5.41 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=4.94 attack=0.00 decay=6.67 sustain=0.00 release=6.31
+[A-13|Winter Chimes]
+range1=2 wave1=0 lfo1=0 env1=0 range2=2 wave2=0 cross=2 tune2=-7.91 fine2=-9.8 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=9.96 hpf=0.00 cutoff=0.00 reso=1.18 vcfLfo=0.00 vcfEnv=4.43 vcfPol=0 follow=9.96 vcaMode=0 level=4.51 chorus=1
+lfoWave=0 lfoDelay=2.31 lfoRate=8.47 attack=0.00 decay=9.14 sustain=0.00 release=7.29
+[A-14|Tin Celesta]
+range1=1 wave1=2 lfo1=0 env1=0 range2=2 wave2=2 cross=0 tune2=11.80 fine2=49.2 lfo2=0 env2=0 dcoLfo=5.57 dcoEnv=4.35 dcoPol=0
+mix=9.45 hpf=9.88 cutoff=2.86 reso=0.00 vcfLfo=0.00 vcfEnv=4.67 vcfPol=0 follow=9.96 vcaMode=0 level=4.51 chorus=0
+lfoWave=0 lfoDelay=2.43 lfoRate=6.31 attack=0.00 decay=3.10 sustain=0.00 release=3.88
+[A-15|Street Accordion]
+range1=0 wave1=0 lfo1=1 env1=0 range2=0 wave2=0 cross=0 tune2=11.80 fine2=16.0 lfo2=1 env2=0 dcoLfo=0.00 dcoEnv=5.02 dcoPol=0
+mix=7.80 hpf=9.96 cutoff=6.08 reso=2.47 vcfLfo=1.41 vcfEnv=0.86 vcfPol=0 follow=2.94 vcaMode=0 level=4.12 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.31 attack=1.29 decay=9.96 sustain=7.29 release=0.55
+[A-16|Distant Voice]
+range1=0 wave1=1 lfo1=1 env1=1 range2=1 wave2=2 cross=1 tune2=0.32 fine2=-7.8 lfo2=0 env2=0 dcoLfo=4.51 dcoEnv=4.98 dcoPol=0
+mix=0.00 hpf=4.59 cutoff=3.69 reso=8.00 vcfLfo=0.00 vcfEnv=0.51 vcfPol=0 follow=5.06 vcaMode=0 level=9.96 chorus=0
+lfoWave=0 lfoDelay=4.63 lfoRate=8.59 attack=1.65 decay=3.49 sustain=9.88 release=0.00
+[B-1|Solo Violin]
+range1=1 wave1=0 lfo1=1 env1=1 range2=1 wave2=0 cross=1 tune2=-0.11 fine2=26.2 lfo2=0 env2=1 dcoLfo=0.59 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=7.14 reso=0.00 vcfLfo=0.35 vcfEnv=0.00 vcfPol=0 follow=3.88 vcaMode=0 level=2.47 chorus=0
+lfoWave=0 lfoDelay=3.29 lfoRate=8.63 attack=2.86 decay=3.14 sustain=9.37 release=1.73
+[B-2|Wood Flute]
+range1=2 wave1=0 lfo1=0 env1=0 range2=2 wave2=2 cross=1 tune2=0.27 fine2=-20.3 lfo2=0 env2=0 dcoLfo=2.75 dcoEnv=0.00 dcoPol=1
+mix=3.45 hpf=3.61 cutoff=3.37 reso=4.12 vcfLfo=1.18 vcfEnv=1.49 vcfPol=0 follow=5.88 vcaMode=0 level=4.35 chorus=0
+lfoWave=0 lfoDelay=1.69 lfoRate=6.55 attack=1.88 decay=4.55 sustain=7.14 release=1.10
+[B-3|Reed Oboe]
+range1=1 wave1=2 lfo1=0 env1=0 range2=1 wave2=2 cross=1 tune2=-8.34 fine2=-20.3 lfo2=0 env2=0 dcoLfo=0.86 dcoEnv=0.00 dcoPol=1
+mix=9.96 hpf=9.96 cutoff=5.92 reso=4.08 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=4.43 vcaMode=0 level=4.51 chorus=0
+lfoWave=0 lfoDelay=1.22 lfoRate=7.25 attack=1.57 decay=5.69 sustain=9.96 release=1.18
+[B-4|Whistling Man]
+range1=2 wave1=2 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=11.19 fine2=-2.7 lfo2=1 env2=1 dcoLfo=1.49 dcoEnv=0.39 dcoPol=0
+mix=9.96 hpf=5.02 cutoff=2.86 reso=6.27 vcfLfo=0.47 vcfEnv=0.00 vcfPol=0 follow=9.96 vcaMode=0 level=5.25 chorus=0
+lfoWave=0 lfoDelay=2.12 lfoRate=7.84 attack=1.73 decay=3.10 sustain=9.96 release=1.18
+[B-5|Power Synth]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=-2.37 fine2=-18.8 lfo2=0 env2=1 dcoLfo=3.65 dcoEnv=1.10 dcoPol=0
+mix=4.04 hpf=0.00 cutoff=4.00 reso=0.00 vcfLfo=0.00 vcfEnv=3.25 vcfPol=0 follow=9.22 vcaMode=1 level=2.47 chorus=1
+lfoWave=0 lfoDelay=1.29 lfoRate=7.37 attack=1.33 decay=0.00 sustain=9.96 release=0.04
+[B-6|Mellow Synth]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.05 fine2=-12.9 lfo2=0 env2=0 dcoLfo=4.67 dcoEnv=0.39 dcoPol=0
+mix=4.39 hpf=0.00 cutoff=0.55 reso=4.86 vcfLfo=0.00 vcfEnv=5.80 vcfPol=0 follow=4.12 vcaMode=0 level=5.61 chorus=1
+lfoWave=0 lfoDelay=1.73 lfoRate=6.90 attack=1.61 decay=2.59 sustain=5.22 release=0.00
+[B-7|Burning Guitar]
+range1=0 wave1=1 lfo1=0 env1=0 range2=0 wave2=2 cross=1 tune2=0.05 fine2=-11.3 lfo2=0 env2=1 dcoLfo=2.51 dcoEnv=6.82 dcoPol=1
+mix=9.96 hpf=0.00 cutoff=5.73 reso=0.00 vcfLfo=0.00 vcfEnv=6.27 vcfPol=0 follow=6.75 vcaMode=1 level=1.76 chorus=1
+lfoWave=0 lfoDelay=1.25 lfoRate=6.27 attack=0.00 decay=6.08 sustain=4.75 release=0.00
+[B-8|Rubber Funk]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.27 fine2=-11.3 lfo2=0 env2=0 dcoLfo=4.12 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=0.00 reso=8.82 vcfLfo=0.00 vcfEnv=7.88 vcfPol=0 follow=4.86 vcaMode=1 level=5.29 chorus=0
+lfoWave=0 lfoDelay=0.86 lfoRate=6.78 attack=1.41 decay=1.76 sustain=5.02 release=0.00
+[B-9|River Flow]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=-0.21 fine2=-9.8 lfo2=0 env2=0 dcoLfo=4.35 dcoEnv=0.00 dcoPol=0
+mix=5.25 hpf=0.00 cutoff=2.94 reso=3.80 vcfLfo=0.00 vcfEnv=4.35 vcfPol=0 follow=3.06 vcaMode=1 level=3.84 chorus=1
+lfoWave=0 lfoDelay=0.67 lfoRate=7.22 attack=7.06 decay=7.49 sustain=7.65 release=0.00
+[B-10|Heavy Fifths]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=7.02 fine2=-5.1 lfo2=0 env2=0 dcoLfo=3.57 dcoEnv=0.00 dcoPol=0
+mix=6.24 hpf=0.00 cutoff=0.94 reso=0.00 vcfLfo=0.00 vcfEnv=5.88 vcfPol=0 follow=4.86 vcaMode=1 level=2.51 chorus=1
+lfoWave=0 lfoDelay=1.33 lfoRate=6.67 attack=0.00 decay=3.10 sustain=9.02 release=0.00
+[B-11|Sync Bite]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=1 tune2=5.23 fine2=35.9 lfo2=0 env2=1 dcoLfo=2.98 dcoEnv=9.96 dcoPol=0
+mix=9.96 hpf=0.00 cutoff=3.80 reso=3.53 vcfLfo=0.00 vcfEnv=4.59 vcfPol=0 follow=7.18 vcaMode=1 level=2.20 chorus=1
+lfoWave=0 lfoDelay=1.18 lfoRate=7.14 attack=1.18 decay=0.78 sustain=9.96 release=0.24
+[B-12|Sync Climb]
+range1=0 wave1=0 lfo1=0 env1=0 range2=1 wave2=2 cross=1 tune2=-3.31 fine2=-3.1 lfo2=0 env2=1 dcoLfo=3.84 dcoEnv=6.35 dcoPol=0
+mix=9.96 hpf=0.00 cutoff=7.76 reso=0.00 vcfLfo=0.00 vcfEnv=0.00 vcfPol=1 follow=4.86 vcaMode=1 level=1.92 chorus=1
+lfoWave=0 lfoDelay=1.37 lfoRate=6.82 attack=6.90 decay=0.00 sustain=9.96 release=0.00
+[B-13|Snappy Clav]
+range1=0 wave1=1 lfo1=0 env1=0 range2=0 wave2=2 cross=1 tune2=10.86 fine2=-50.0 lfo2=0 env2=1 dcoLfo=6.12 dcoEnv=1.37 dcoPol=0
+mix=6.39 hpf=0.00 cutoff=1.33 reso=4.43 vcfLfo=0.00 vcfEnv=5.49 vcfPol=0 follow=3.80 vcaMode=0 level=5.65 chorus=1
+lfoWave=0 lfoDelay=1.65 lfoRate=6.08 attack=0.00 decay=2.20 sustain=5.14 release=0.00
+[B-14|Pulse Runner]
+range1=0 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=2 tune2=0.00 fine2=-15.6 lfo2=0 env2=0 dcoLfo=9.96 dcoEnv=0.00 dcoPol=1
+mix=4.98 hpf=0.00 cutoff=2.51 reso=8.04 vcfLfo=5.10 vcfEnv=1.45 vcfPol=0 follow=9.25 vcaMode=0 level=4.86 chorus=1
+lfoWave=2 lfoDelay=0.00 lfoRate=7.53 attack=0.00 decay=0.00 sustain=9.76 release=8.43
+[B-15|Low Orbit]
+range1=2 wave1=2 lfo1=0 env1=0 range2=1 wave2=2 cross=0 tune2=0.00 fine2=-5.5 lfo2=0 env2=0 dcoLfo=8.20 dcoEnv=0.00 dcoPol=0
+mix=5.14 hpf=0.00 cutoff=2.31 reso=9.96 vcfLfo=0.00 vcfEnv=6.82 vcfPol=1 follow=5.02 vcaMode=0 level=4.86 chorus=1
+lfoWave=0 lfoDelay=1.88 lfoRate=7.61 attack=0.00 decay=7.33 sustain=0.00 release=8.00
+[B-16|Turbine]
+range1=1 wave1=1 lfo1=1 env1=0 range2=2 wave2=3 cross=2 tune2=0.91 fine2=23.8 lfo2=1 env2=0 dcoLfo=0.00 dcoEnv=2.20 dcoPol=0
+mix=9.96 hpf=0.00 cutoff=0.00 reso=0.00 vcfLfo=0.00 vcfEnv=6.04 vcfPol=0 follow=9.96 vcaMode=0 level=6.63 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=9.06 attack=9.96 decay=0.00 sustain=9.92 release=10.00
+[E-1|Trench Bass]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=2 cross=0 tune2=0.00 fine2=6.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.50 hpf=0.00 cutoff=2.20 reso=2.20 vcfLfo=0.00 vcfEnv=4.60 vcfPol=0 follow=3.00 vcaMode=0 level=5.60 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=5.00 sustain=2.50 release=1.60
+[E-2|Octave Engine]
+range1=0 wave1=0 lfo1=0 env1=0 range2=1 wave2=1 cross=0 tune2=0.00 fine2=-5.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.20 hpf=0.00 cutoff=2.80 reso=3.60 vcfLfo=0.00 vcfEnv=4.40 vcfPol=0 follow=4.00 vcaMode=0 level=8.94 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.80 sustain=1.50 release=1.00
+[E-3|Rubber Hull]
+range1=0 wave1=2 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=1.40 reso=6.20 vcfLfo=0.00 vcfEnv=5.20 vcfPol=0 follow=5.00 vcaMode=0 level=8.94 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.20 sustain=0.00 release=1.40
+[E-4|Sync Torpedo]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=1 tune2=5.00 fine2=0.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=6.20 dcoPol=0
+mix=8.80 hpf=0.00 cutoff=4.60 reso=1.50 vcfLfo=0.00 vcfEnv=2.60 vcfPol=0 follow=4.00 vcaMode=0 level=5.09 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.40 sustain=1.80 release=1.20
+[E-5|Acid Current]
+range1=0 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=2.90 reso=7.00 vcfLfo=0.00 vcfEnv=5.00 vcfPol=0 follow=4.50 vcaMode=0 level=8.94 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.60 sustain=0.60 release=0.80
+[E-6|Sub Station]
+range1=0 wave1=2 lfo1=0 env1=0 range2=0 wave2=2 cross=0 tune2=0.00 fine2=4.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=3.00 hpf=0.00 cutoff=2.40 reso=0.80 vcfLfo=0.00 vcfEnv=1.80 vcfPol=0 follow=3.00 vcaMode=0 level=3.81 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=5.20 sustain=7.00 release=1.00
+[E-7|Square Ballast]
+range1=0 wave1=2 lfo1=0 env1=0 range2=0 wave2=1 cross=0 tune2=0.00 fine2=-9.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=3.20 reso=2.80 vcfLfo=0.00 vcfEnv=3.40 vcfPol=0 follow=5.00 vcaMode=0 level=4.07 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.20 sustain=3.40 release=1.10
+[E-8|Fifth Gear]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=7.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.00 hpf=0.00 cutoff=2.60 reso=3.20 vcfLfo=0.00 vcfEnv=4.60 vcfPol=0 follow=5.00 vcaMode=0 level=6.89 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.90 sustain=2.20 release=1.10
+[E-9|Metal Anchor]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=2 cross=2 tune2=5.00 fine2=20.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.40 hpf=0.00 cutoff=3.40 reso=2.60 vcfLfo=0.00 vcfEnv=4.20 vcfPol=0 follow=4.00 vcaMode=0 level=7.14 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.00 sustain=1.20 release=1.30
+[E-10|Pulse Convoy]
+range1=0 wave1=1 lfo1=0 env1=0 range2=1 wave2=1 cross=0 tune2=0.00 fine2=8.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.60 hpf=0.00 cutoff=5.20 reso=3.40 vcfLfo=0.00 vcfEnv=3.80 vcfPol=0 follow=5.00 vcaMode=0 level=6.00 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.80 sustain=0.80 release=0.90
+[E-11|Turbo Diver]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.00 fine2=10.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=2.40 dcoPol=1
+mix=5.00 hpf=0.00 cutoff=3.20 reso=4.20 vcfLfo=0.00 vcfEnv=4.00 vcfPol=0 follow=5.00 vcaMode=0 level=7.65 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=5.60 sustain=0.00 release=1.40
+[E-12|Low Frequency Tide]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.00 fine2=9.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=3.20 reso=4.40 vcfLfo=3.40 vcfEnv=0.80 vcfPol=0 follow=4.00 vcaMode=0 level=7.01 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.40 attack=0.00 decay=6.00 sustain=8.50 release=1.40
+[E-13|Copper Wire Bass]
+range1=0 wave1=1 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=3.20 hpf=0.80 cutoff=5.20 reso=1.40 vcfLfo=0.00 vcfEnv=3.40 vcfPol=0 follow=5.00 vcaMode=0 level=6.20 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.80 sustain=0.00 release=1.20
+[E-14|Percolator]
+range1=1 wave1=2 lfo1=0 env1=0 range2=0 wave2=2 cross=0 tune2=0.00 fine2=-4.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=2.90 reso=6.20 vcfLfo=2.60 vcfEnv=4.60 vcfPol=0 follow=6.00 vcaMode=0 level=6.40 chorus=0
+lfoWave=2 lfoDelay=0.00 lfoRate=8.40 attack=0.00 decay=2.70 sustain=0.00 release=0.80
+[E-15|Night Drive Bass]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.00 fine2=13.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=2.60 reso=1.60 vcfLfo=0.00 vcfEnv=4.20 vcfPol=0 follow=4.00 vcaMode=0 level=3.94 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=5.00 sustain=4.40 release=2.20
+[E-16|Piston Row]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=3 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=2.00 hpf=0.00 cutoff=4.00 reso=4.00 vcfLfo=0.00 vcfEnv=5.00 vcfPol=0 follow=5.00 vcaMode=0 level=8.68 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=2.90 sustain=0.40 release=0.60
+[F-1|Rhodium Keys]
+range1=1 wave1=2 lfo1=0 env1=0 range2=2 wave2=2 cross=0 tune2=0.00 fine2=3.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=2.20 hpf=0.00 cutoff=3.20 reso=0.80 vcfLfo=0.00 vcfEnv=2.40 vcfPol=0 follow=6.00 vcaMode=0 level=2.27 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=7.60 sustain=1.00 release=3.00
+[F-2|Detroit Stab]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=11.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=1.40 cutoff=2.80 reso=3.20 vcfLfo=0.00 vcfEnv=5.20 vcfPol=0 follow=5.00 vcaMode=0 level=3.81 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.60 sustain=0.00 release=3.40
+[F-3|Frozen Clav]
+range1=1 wave1=1 lfo1=0 env1=0 range2=2 wave2=1 cross=0 tune2=0.00 fine2=-6.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.00 hpf=4.40 cutoff=4.20 reso=3.20 vcfLfo=0.00 vcfEnv=3.60 vcfPol=0 follow=6.00 vcaMode=0 level=7.00 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.20 sustain=0.00 release=1.00
+[F-4|Coral Piano]
+range1=1 wave1=1 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=8.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.00 hpf=1.00 cutoff=3.40 reso=0.00 vcfLfo=0.00 vcfEnv=3.60 vcfPol=0 follow=6.00 vcaMode=0 level=4.32 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=7.60 sustain=0.50 release=2.80
+[F-5|Marble Bells]
+range1=2 wave1=2 lfo1=0 env1=0 range2=2 wave2=2 cross=2 tune2=8.00 fine2=30.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=6.40 hpf=3.00 cutoff=6.60 reso=0.00 vcfLfo=0.00 vcfEnv=1.40 vcfPol=0 follow=7.00 vcaMode=0 level=3.17 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=7.80 sustain=0.00 release=7.00
+[F-6|Minor Motion Stab]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=3.00 fine2=4.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.60 hpf=0.00 cutoff=2.60 reso=4.00 vcfLfo=0.00 vcfEnv=5.00 vcfPol=0 follow=5.00 vcaMode=0 level=4.07 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.80 sustain=0.00 release=3.60
+[F-7|Paper Marimba]
+range1=1 wave1=2 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=2.60 reso=1.40 vcfLfo=0.00 vcfEnv=3.60 vcfPol=0 follow=8.00 vcaMode=0 level=3.81 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.20 sustain=0.00 release=2.60
+[F-8|Neon Organ]
+range1=1 wave1=2 lfo1=1 env1=0 range2=2 wave2=1 cross=0 tune2=0.00 fine2=5.0 lfo2=1 env2=0 dcoLfo=1.20 dcoEnv=0.00 dcoPol=0
+mix=4.40 hpf=0.00 cutoff=5.40 reso=1.20 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=7.00 vcaMode=0 level=2.27 chorus=1
+lfoWave=0 lfoDelay=2.00 lfoRate=8.00 attack=0.00 decay=5.00 sustain=10.00 release=0.80
+[F-9|Submerged Organ]
+range1=0 wave1=2 lfo1=0 env1=0 range2=1 wave2=2 cross=0 tune2=0.00 fine2=6.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.60 hpf=0.00 cutoff=3.00 reso=3.00 vcfLfo=1.40 vcfEnv=0.00 vcfPol=0 follow=7.00 vcaMode=0 level=3.04 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=7.20 attack=0.60 decay=5.00 sustain=9.00 release=2.20
+[F-10|Brass Lantern]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=12.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=1.80 reso=1.00 vcfLfo=0.00 vcfEnv=6.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.43 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=1.70 decay=4.40 sustain=5.20 release=2.80
+[F-11|Crystal Harp]
+range1=1 wave1=1 lfo1=0 env1=0 range2=2 wave2=0 cross=0 tune2=0.00 fine2=-7.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.40 hpf=2.40 cutoff=4.60 reso=2.40 vcfLfo=0.00 vcfEnv=3.40 vcfPol=0 follow=7.00 vcaMode=0 level=4.45 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=6.80 sustain=0.00 release=6.00
+[F-12|Toy Submarine]
+range1=2 wave1=2 lfo1=1 env1=0 range2=2 wave2=2 cross=0 tune2=12.00 fine2=0.0 lfo2=1 env2=0 dcoLfo=1.60 dcoEnv=0.00 dcoPol=0
+mix=4.00 hpf=0.00 cutoff=5.60 reso=2.00 vcfLfo=0.00 vcfEnv=2.00 vcfPol=0 follow=7.00 vcaMode=0 level=2.53 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=8.20 attack=0.00 decay=4.00 sustain=0.00 release=2.00
+[F-13|Steel Drum Bay]
+range1=1 wave1=2 lfo1=0 env1=0 range2=1 wave2=2 cross=2 tune2=7.00 fine2=8.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=0.80 dcoPol=0
+mix=4.20 hpf=0.00 cutoff=4.40 reso=2.00 vcfLfo=0.00 vcfEnv=3.20 vcfPol=0 follow=7.00 vcaMode=0 level=3.94 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.40 sustain=0.00 release=3.00
+[F-14|Chord Machine]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=7.00 fine2=5.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.80 hpf=1.60 cutoff=3.20 reso=2.60 vcfLfo=0.00 vcfEnv=4.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.43 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.20 sustain=2.40 release=2.20
+[F-15|Electric Kalimba]
+range1=2 wave1=2 lfo1=0 env1=0 range2=2 wave2=1 cross=1 tune2=7.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.60 hpf=0.00 cutoff=3.80 reso=3.40 vcfLfo=0.00 vcfEnv=3.40 vcfPol=0 follow=8.00 vcaMode=0 level=4.20 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=4.80 sustain=0.00 release=4.60
+[F-16|Percussive Wave]
+range1=1 wave1=1 lfo1=0 env1=0 range2=2 wave2=0 cross=0 tune2=0.00 fine2=9.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=3.00 reso=5.20 vcfLfo=0.00 vcfEnv=4.60 vcfPol=0 follow=6.00 vcaMode=0 level=7.40 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=2.60 sustain=3.20 release=2.80
+[G-1|Aqua Cathedral]
+range1=1 wave1=0 lfo1=0 env1=0 range2=2 wave2=0 cross=0 tune2=0.00 fine2=9.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.20 hpf=0.00 cutoff=4.00 reso=2.60 vcfLfo=0.80 vcfEnv=1.60 vcfPol=0 follow=5.00 vcaMode=0 level=2.79 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=1.00 attack=7.20 decay=7.00 sustain=8.00 release=7.20
+[G-2|Polar Strings]
+range1=1 wave1=0 lfo1=1 env1=0 range2=2 wave2=0 cross=0 tune2=0.00 fine2=-12.0 lfo2=0 env2=0 dcoLfo=1.20 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=3.40 cutoff=6.20 reso=0.00 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.17 chorus=1
+lfoWave=0 lfoDelay=4.00 lfoRate=7.60 attack=6.40 decay=7.00 sustain=8.40 release=6.20
+[G-3|Midnight Choir]
+range1=1 wave1=1 lfo1=1 env1=0 range2=1 wave2=1 cross=0 tune2=0.00 fine2=10.0 lfo2=1 env2=0 dcoLfo=1.40 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=4.60 reso=4.00 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=4.00 vcaMode=0 level=8.94 chorus=1
+lfoWave=0 lfoDelay=4.00 lfoRate=7.40 attack=6.60 decay=6.00 sustain=8.60 release=6.00
+[G-4|Slow Orbit]
+range1=0 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=8.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=3.00 reso=4.60 vcfLfo=2.60 vcfEnv=1.60 vcfPol=0 follow=5.00 vcaMode=0 level=3.30 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.40 attack=7.80 decay=8.00 sustain=7.40 release=7.80
+[G-5|Ice Shelf]
+range1=2 wave1=1 lfo1=0 env1=0 range2=2 wave2=2 cross=0 tune2=0.00 fine2=14.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=4.60 cutoff=6.40 reso=2.20 vcfLfo=0.00 vcfEnv=1.00 vcfPol=0 follow=6.00 vcaMode=0 level=3.55 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=7.00 decay=7.00 sustain=7.00 release=7.60
+[G-6|Velvet Abyss]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=2 cross=0 tune2=0.00 fine2=9.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=2.80 reso=1.60 vcfLfo=0.00 vcfEnv=2.00 vcfPol=0 follow=4.00 vcaMode=0 level=2.27 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=7.40 decay=7.60 sustain=8.00 release=7.60
+[G-7|Northern Lights]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=1 tune2=4.00 fine2=0.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=4.20 dcoPol=0
+mix=6.60 hpf=0.00 cutoff=5.00 reso=1.60 vcfLfo=0.00 vcfEnv=1.20 vcfPol=0 follow=5.00 vcaMode=0 level=3.94 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=7.20 decay=8.00 sustain=6.00 release=7.80
+[G-8|Drifting Harbour]
+range1=1 wave1=2 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=-16.0 lfo2=1 env2=0 dcoLfo=0.70 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=3.80 reso=0.00 vcfLfo=1.20 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.04 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.50 attack=6.80 decay=7.00 sustain=8.00 release=6.80
+[G-9|Solar Wind]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=3 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.40 hpf=2.00 cutoff=3.60 reso=6.40 vcfLfo=2.20 vcfEnv=0.00 vcfPol=0 follow=8.00 vcaMode=0 level=6.76 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.30 attack=8.20 decay=8.00 sustain=8.00 release=8.20
+[G-10|Analog Rain]
+range1=1 wave1=1 lfo1=0 env1=0 range2=2 wave2=1 cross=0 tune2=0.00 fine2=7.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=4.50 reso=4.20 vcfLfo=3.20 vcfEnv=0.00 vcfPol=0 follow=6.00 vcaMode=0 level=8.94 chorus=1
+lfoWave=2 lfoDelay=0.00 lfoRate=7.80 attack=5.60 decay=7.00 sustain=6.40 release=7.20
+[G-11|Deep Space Brass]
+range1=0 wave1=0 lfo1=0 env1=0 range2=0 wave2=0 cross=0 tune2=0.00 fine2=15.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=1.20 reso=1.80 vcfLfo=0.00 vcfEnv=5.80 vcfPol=0 follow=4.00 vcaMode=0 level=2.66 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=5.60 decay=6.40 sustain=6.40 release=5.80
+[G-12|Phantom Ensemble]
+range1=0 wave1=0 lfo1=1 env1=0 range2=1 wave2=1 cross=0 tune2=0.00 fine2=-11.0 lfo2=1 env2=0 dcoLfo=1.40 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=1.60 cutoff=5.00 reso=0.00 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.81 chorus=1
+lfoWave=0 lfoDelay=3.00 lfoRate=7.80 attack=6.00 decay=7.00 sustain=8.40 release=5.80
+[G-13|Breathing Tide]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=11.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=3.40 reso=2.80 vcfLfo=4.40 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.30 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.15 attack=7.20 decay=7.00 sustain=8.60 release=7.20
+[G-14|Cloud Chamber]
+range1=1 wave1=2 lfo1=0 env1=0 range2=2 wave2=2 cross=2 tune2=5.00 fine2=14.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=3.40 hpf=0.00 cutoff=3.80 reso=2.40 vcfLfo=0.00 vcfEnv=1.80 vcfPol=0 follow=5.00 vcaMode=0 level=2.40 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=7.60 decay=8.00 sustain=5.60 release=8.40
+[G-15|Golden Hour]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=12.00 fine2=7.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=3.80 hpf=0.00 cutoff=3.40 reso=1.20 vcfLfo=0.00 vcfEnv=2.80 vcfPol=0 follow=5.00 vcaMode=0 level=2.53 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=5.80 decay=6.80 sustain=7.20 release=6.00
+[G-16|Dusk Over Water]
+range1=0 wave1=1 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=7.00 fine2=6.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=4.20 hpf=0.00 cutoff=3.20 reso=3.00 vcfLfo=0.80 vcfEnv=2.60 vcfPol=0 follow=5.00 vcaMode=0 level=5.35 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.60 attack=7.00 decay=8.40 sustain=4.20 release=8.00
+[H-1|Siren Lead]
+range1=1 wave1=0 lfo1=1 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=8.0 lfo2=1 env2=0 dcoLfo=2.40 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=5.00 reso=2.60 vcfLfo=0.00 vcfEnv=2.00 vcfPol=0 follow=6.00 vcaMode=0 level=3.55 chorus=0
+lfoWave=0 lfoDelay=4.00 lfoRate=8.00 attack=1.40 decay=5.00 sustain=9.00 release=2.60
+[H-2|Sync Predator]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=1 tune2=6.00 fine2=0.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=8.40 dcoPol=0
+mix=9.00 hpf=0.00 cutoff=6.40 reso=1.20 vcfLfo=0.00 vcfEnv=1.60 vcfPol=0 follow=6.00 vcaMode=0 level=4.07 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=6.20 sustain=5.00 release=2.00
+[H-3|Laser Fish]
+range1=2 wave1=2 lfo1=0 env1=1 range2=2 wave2=2 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=9.00 dcoPol=0
+mix=4.00 hpf=0.00 cutoff=6.00 reso=5.20 vcfLfo=0.00 vcfEnv=3.00 vcfPol=0 follow=6.00 vcaMode=0 level=5.20 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=3.80 sustain=0.00 release=3.40
+[H-4|Glass Whistle]
+range1=2 wave1=2 lfo1=1 env1=0 range2=2 wave2=3 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=1.80 dcoEnv=0.00 dcoPol=0
+mix=2.60 hpf=0.00 cutoff=3.20 reso=7.60 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=10.00 vcaMode=0 level=4.58 chorus=0
+lfoWave=0 lfoDelay=4.60 lfoRate=7.80 attack=2.40 decay=5.00 sustain=9.00 release=2.80
+[H-5|Hollow Reed]
+range1=1 wave1=2 lfo1=1 env1=0 range2=1 wave2=2 cross=0 tune2=0.00 fine2=4.0 lfo2=1 env2=0 dcoLfo=1.60 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=2.00 cutoff=4.40 reso=1.80 vcfLfo=0.00 vcfEnv=1.40 vcfPol=0 follow=7.00 vcaMode=0 level=3.55 chorus=0
+lfoWave=0 lfoDelay=4.40 lfoRate=7.60 attack=1.80 decay=4.40 sustain=8.00 release=2.20
+[H-6|Fifth Dimension]
+range1=1 wave1=0 lfo1=1 env1=0 range2=1 wave2=0 cross=0 tune2=7.00 fine2=6.0 lfo2=1 env2=0 dcoLfo=1.20 dcoEnv=0.00 dcoPol=0
+mix=4.60 hpf=0.00 cutoff=4.60 reso=3.20 vcfLfo=0.00 vcfEnv=2.80 vcfPol=0 follow=5.00 vcaMode=0 level=3.30 chorus=1
+lfoWave=0 lfoDelay=4.00 lfoRate=7.80 attack=0.40 decay=5.40 sustain=8.00 release=2.80
+[H-7|Random Signals]
+range1=2 wave1=2 lfo1=1 env1=0 range2=2 wave2=2 cross=0 tune2=0.00 fine2=0.0 lfo2=1 env2=0 dcoLfo=8.60 dcoEnv=0.00 dcoPol=0
+mix=3.00 hpf=0.00 cutoff=5.40 reso=3.00 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.43 chorus=1
+lfoWave=2 lfoDelay=0.00 lfoRate=8.20 attack=0.00 decay=5.00 sustain=9.40 release=2.60
+[H-8|Submarine Alarm]
+range1=1 wave1=2 lfo1=1 env1=0 range2=1 wave2=1 cross=0 tune2=0.00 fine2=7.0 lfo2=1 env2=0 dcoLfo=6.40 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=4.40 reso=3.40 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=6.00 vcaMode=0 level=5.48 chorus=0
+lfoWave=1 lfoDelay=0.00 lfoRate=2.20 attack=0.00 decay=5.00 sustain=10.00 release=2.40
+[H-9|Radio Static]
+range1=2 wave1=1 lfo1=1 env1=0 range2=2 wave2=3 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=7.00 dcoEnv=0.00 dcoPol=0
+mix=7.40 hpf=4.20 cutoff=6.00 reso=6.00 vcfLfo=3.40 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=8.94 chorus=1
+lfoWave=2 lfoDelay=0.00 lfoRate=8.60 attack=0.80 decay=5.00 sustain=9.00 release=3.20
+[H-10|Metal Storm]
+range1=0 wave1=0 lfo1=1 env1=0 range2=2 wave2=3 cross=2 tune2=0.00 fine2=25.0 lfo2=0 env2=0 dcoLfo=4.00 dcoEnv=0.00 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=4.40 reso=5.40 vcfLfo=2.00 vcfEnv=3.40 vcfPol=0 follow=5.00 vcaMode=0 level=6.89 chorus=1
+lfoWave=2 lfoDelay=0.00 lfoRate=7.60 attack=3.60 decay=8.00 sustain=6.00 release=7.40
+[H-11|Depth Charge]
+range1=0 wave1=2 lfo1=0 env1=1 range2=0 wave2=3 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=7.00 dcoPol=0
+mix=6.00 hpf=0.00 cutoff=1.80 reso=2.40 vcfLfo=0.00 vcfEnv=6.20 vcfPol=0 follow=2.00 vcaMode=0 level=6.25 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=7.40 sustain=0.00 release=7.40
+[H-12|Falling Satellite]
+range1=2 wave1=0 lfo1=0 env1=1 range2=2 wave2=2 cross=1 tune2=7.00 fine2=0.0 lfo2=0 env2=1 dcoLfo=0.00 dcoEnv=9.60 dcoPol=0
+mix=5.00 hpf=0.00 cutoff=4.80 reso=5.00 vcfLfo=1.80 vcfEnv=3.00 vcfPol=0 follow=5.00 vcaMode=0 level=5.35 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=8.40 attack=0.00 decay=8.60 sustain=0.00 release=8.40
+[H-13|Wind Tunnel]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=3 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=10.00 hpf=0.00 cutoff=8.40 reso=4.60 vcfLfo=3.60 vcfEnv=0.00 vcfPol=0 follow=9.00 vcaMode=0 level=9.00 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=0.30 attack=8.40 decay=8.00 sustain=8.00 release=8.40
+[H-14|Robot Choir]
+range1=1 wave1=1 lfo1=0 env1=0 range2=1 wave2=1 cross=1 tune2=5.00 fine2=0.0 lfo2=1 env2=0 dcoLfo=3.40 dcoEnv=0.00 dcoPol=0
+mix=7.40 hpf=0.00 cutoff=5.20 reso=4.60 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=8.94 chorus=1
+lfoWave=1 lfoDelay=0.00 lfoRate=7.40 attack=4.00 decay=5.00 sustain=8.00 release=4.40
+[H-15|Alien Aquarium]
+range1=2 wave1=2 lfo1=1 env1=0 range2=1 wave2=2 cross=2 tune2=9.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=5.40 dcoEnv=0.00 dcoPol=0
+mix=4.00 hpf=0.00 cutoff=3.80 reso=6.60 vcfLfo=4.00 vcfEnv=0.00 vcfPol=0 follow=8.00 vcaMode=0 level=4.32 chorus=1
+lfoWave=0 lfoDelay=0.00 lfoRate=6.60 attack=1.40 decay=6.60 sustain=4.60 release=7.20
+[H-16|Open Circuit]
+range1=1 wave1=0 lfo1=0 env1=0 range2=1 wave2=0 cross=0 tune2=0.00 fine2=0.0 lfo2=0 env2=0 dcoLfo=0.00 dcoEnv=0.00 dcoPol=0
+mix=0.00 hpf=0.00 cutoff=8.00 reso=0.00 vcfLfo=0.00 vcfEnv=0.00 vcfPol=0 follow=5.00 vcaMode=0 level=3.17 chorus=0
+lfoWave=0 lfoDelay=0.00 lfoRate=6.00 attack=0.00 decay=5.00 sustain=10.00 release=1.50

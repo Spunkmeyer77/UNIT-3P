@@ -1,0 +1,98 @@
+name: Build UNIT 3P
+# Runs only when it is started by hand. A push never starts a build.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version tag, for example v0.1.0 (must match CMakeLists.txt)"
+        required: true
+# The installers go to a DRAFT release, which only the owner of the repository can see and download.
+permissions:
+  contents: write
+  actions: write
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-15-intel, name: macOS }
+          - { os: windows-2022, name: Windows }
+          - { os: ubuntu-22.04, name: Linux }
+    runs-on: ${{ matrix.os }}
+    defaults: { run: { shell: bash } }
+    env: { TAG: "${{ inputs.tag }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Version
+        run: |
+          V=$(sed -n 's/^project(UNIT3P VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          [ "v$V" = "$TAG" ] || { echo "Tag $TAG does not match version $V"; exit 1; }
+          echo "V=$V" >> "$GITHUB_ENV"; mkdir -p dist
+      - name: Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y ninja-build libasound2-dev libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxext-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev xvfb
+      - name: Configure
+        run: |
+          case "$RUNNER_OS" in
+            macOS) cmake -S . -B build -G Xcode -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DUNIT3P_TESTS=ON ;;
+            Windows) cmake -S . -B build -G "Visual Studio 17 2022" -A x64 -DUNIT3P_TESTS=ON ;;
+            *) cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DUNIT3P_TESTS=ON ;;
+          esac
+      - name: Build
+        run: cmake --build build --config Release --parallel 4
+      - name: Test
+        run: |
+          T=$(find build/UNIT3PTests_artefacts -type f \( -name UNIT3PTests -o -name UNIT3PTests.exe \) | head -1)
+          if [ "$RUNNER_OS" = Linux ]; then xvfb-run -a "$T"; else "$T"; fi
+      - name: Package macOS
+        if: runner.os == 'macOS'
+        run: |
+          A=build/UNIT3P_artefacts/Release; R="$RUNNER_TEMP/root"
+          mkdir -p "$R/Library/Audio/Plug-Ins/VST3" "$R/Library/Audio/Plug-Ins/Components" "$R/Applications"
+          cp -R "$A/VST3/UNIT 3P.vst3" "$R/Library/Audio/Plug-Ins/VST3/"; cp -R "$A/AU/UNIT 3P.component" "$R/Library/Audio/Plug-Ins/Components/"; cp -R "$A/Standalone/UNIT 3P.app" "$R/Applications/"
+          for b in "$R/Library/Audio/Plug-Ins/VST3/UNIT 3P.vst3" "$R/Library/Audio/Plug-Ins/Components/UNIT 3P.component" "$R/Applications/UNIT 3P.app"; do mkdir -p "$b/Contents/Resources"; cp Docs/Licences.txt "$b/Contents/Resources/"; done
+          find "$R" -maxdepth 5 \( -name "*.vst3" -o -name "*.component" -o -name "*.app" \) -print0 | while IFS= read -r -d '' b; do
+            codesign --force --deep -s - "$b"
+            bin="$b/Contents/MacOS/UNIT 3P"; lipo -archs "$bin"
+            for arch in arm64 x86_64; do
+              min=$(vtool -arch $arch -show-build "$bin" | awk '/minos|version/ && $2 ~ /^[0-9.]+$/ {print $2; exit}'); echo "$b $arch needs macOS $min"
+              [ -n "$min" ] && [ "${min%%.*}" -le 12 ] || { echo "Needs a newer macOS than 12"; exit 1; }
+            done
+          done
+          mkdir -p ~/Library/Audio/Plug-Ins/Components; cp -R "$R/Library/Audio/Plug-Ins/Components/UNIT 3P.component" ~/Library/Audio/Plug-Ins/Components/; killall -9 AudioComponentRegistrar || true; sleep 3; auval -v aumu Un3P TrLb
+          pkgbuild --analyze --root "$R" "$RUNNER_TEMP/c.plist"
+          python3 -c 'import plistlib,sys; f=sys.argv[1]; p=plistlib.load(open(f,"rb")); [b.update(BundleIsRelocatable=False) for b in p]; plistlib.dump(p,open(f,"wb")); print(p); assert len(p)==3' "$RUNNER_TEMP/c.plist"
+          pkgbuild --root "$R" --component-plist "$RUNNER_TEMP/c.plist" --identifier com.transistorlabs.unit3p.pkg --version "$V" --install-location / "dist/UNIT-3P-$V-macOS.pkg"
+          ditto -c -k --keepParent "$R/Library/Audio/Plug-Ins/VST3/UNIT 3P.vst3" "dist/UNIT-3P-$V-macOS-VST3.zip"
+          ditto -c -k --keepParent "$R/Library/Audio/Plug-Ins/Components/UNIT 3P.component" "dist/UNIT-3P-$V-macOS-AU.zip"
+      - name: Package Windows
+        if: runner.os == 'Windows'
+        run: |
+          V3="build/UNIT3P_artefacts/Release/VST3/UNIT 3P.vst3/Contents/Resources"; mkdir -p "$V3"; cp Docs/Licences.txt "$V3/"
+          MSYS_NO_PATHCONV=1 "/c/Program Files (x86)/Inno Setup 6/ISCC.exe" "/DVersion=$V" Installer/windows.iss
+          (cd build/UNIT3P_artefacts/Release/VST3 && 7z a -tzip "$GITHUB_WORKSPACE/dist/UNIT-3P-$V-Windows-VST3.zip" "UNIT 3P.vst3")
+      - name: Package Linux
+        if: runner.os == 'Linux'
+        run: |
+          mkdir "UNIT 3P"; cp -R "build/UNIT3P_artefacts/Release/VST3/UNIT 3P.vst3" "build/UNIT3P_artefacts/Release/Standalone/UNIT 3P" "UNIT 3P/"
+          printf 'Copy "UNIT 3P.vst3" to ~/.vst3\n' > "UNIT 3P/README.txt"; cp Docs/Licences.txt "UNIT 3P/"; tar czf "dist/UNIT-3P-$V-Linux-x86_64.tar.gz" "UNIT 3P"
+          cp Docs/UNIT-3P-Update-History.pdf dist/
+      - uses: actions/upload-artifact@v4
+        with: { name: "UNIT-3P-${{ matrix.name }}", path: dist/*, if-no-files-found: error, retention-days: 1 }
+  draft:
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.build.result == 'success'
+        with: { path: dist, merge-multiple: true }
+      - name: Draft release, private to the owner
+        if: needs.build.result == 'success'
+        run: gh release create "$TAG" dist/* --draft --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "UNIT 3P $TAG" --notes "UNIT 3P $TAG"
+        env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ inputs.tag }}" }
+      - name: Remove the temporary copies, which other people could download
+        if: always()
+        run: gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" --jq '.artifacts[].id' | while read -r id; do gh api -X DELETE "repos/$GITHUB_REPOSITORY/actions/artifacts/$id"; done
+        env: { GH_TOKEN: "${{ github.token }}" }
