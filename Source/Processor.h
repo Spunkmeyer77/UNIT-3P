@@ -50,7 +50,8 @@ public:
     std::vector<int> soundingNotes() const;                // for the tests
     // sequencer, message thread
     unit3p::SeqData sequence() const { const juce::ScopedLock l(seqLock); return seq; }
-    void edit(const std::function<void(unit3p::SeqPattern&)>&);
+    void edit(const std::function<void(unit3p::SeqPattern&)>&, int group = 0); int newGroup() { return ++groups; }
+    bool stepBack(bool forward); bool canStepBack(bool forward) const;          // undo and redo; every pattern has its own history
     void setSequence(const juce::String&); juce::String sequenceText() const;
     int pattern() const { return juce::roundToInt(raw[P::SeqPat]->load()); }
     juce::String lockName(int) const; juce::String lockText(int, float) const; int lockSteps(int) const;
@@ -73,6 +74,7 @@ private:
     int vibrato = -1; bool trigHeld = false; std::array<float, 2> lfoWas {};      // LFO TRIG: -1 the patch's own switches, 1 held, 0 let go
     bool chordMode = false, wasChord = false; std::atomic<int> ccGlide { -1 }, ccGlideTime { -1 }; std::array<int, 6> lastChord {}; int chordKey = -1, chordCount = 0; std::array<int, 6> chordOut {}; std::array<juce::uint32, 128> pressed {}; juce::uint32 presses = 0;
     std::atomic<bool> panic { false }; std::atomic<int> learned { -100 };
+    std::array<unit3p::SeqHistory, unit3p::SEQ_PATTERNS> history; int groups = 0, recGroup = 0, recPlay = -1; bool recNew = true, wasRecording = false;
     juce::CriticalSection seqLock; unit3p::SeqData seq, live; int liveVersion = 0; unit3p::SeqPlayer player; const unit3p::SeqStep* locks = nullptr; double ppq = 0, nextPpq = -1e9, bpm = 120, lastRate = 0; bool wasHost = false, jumped = false; std::vector<float> right;
     struct Rec { int type, step, note, length; }; juce::AbstractFifo fifo { 512 }; std::array<Rec, 512> fifoData {}; void push(Rec); int recHeld = 0; std::array<double, 128> recStart {}; std::array<int, 128> recStep {};
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Unit3PProcessor)

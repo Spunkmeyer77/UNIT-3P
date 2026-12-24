@@ -142,17 +142,23 @@ void Unit3PProcessor::processBlock(AudioBuffer<float>& buffer, MidiBuffer& event
 }
 // ---------------------------------------------------------------- sequencer, message thread
 void Unit3PProcessor::push(Rec r) { int a, b, c, d; fifo.prepareToWrite(1, a, b, c, d); if (b > 0) fifoData[(size_t)a] = r; else if (d > 0) fifoData[(size_t)c] = r; fifo.finishedWrite(b+d); }
-void Unit3PProcessor::edit(const std::function<void(unit3p::SeqPattern&)>& f) { { const ScopedLock l(seqLock); f(seq.pattern[(size_t)pattern()]); } seqVersion++; }
+void Unit3PProcessor::edit(const std::function<void(unit3p::SeqPattern&)>& f, int group) {
+    { const ScopedLock l(seqLock); const auto q = (size_t)pattern(); auto& p = seq.pattern[q]; unit3p::SeqHistory::State before { p, selected }; f(p); if (!(p == before.pattern)) history[q].changed(std::move(before), group); } seqVersion++; }
+bool Unit3PProcessor::stepBack(bool forward) {
+    { const ScopedLock l(seqLock); const auto q = (size_t)pattern(); unit3p::SeqHistory::State s { seq.pattern[q], selected }; if (!history[q].step(forward, s)) return false; seq.pattern[q] = s.pattern; selected = jlimit(0, s.pattern.length-1, s.selected); } recNew = true; seqVersion++; return true; }
+bool Unit3PProcessor::canStepBack(bool forward) const { const ScopedLock l(seqLock); return history[(size_t)pattern()].can(forward); }
 void Unit3PProcessor::timerCallback() {
     if (const int c = ccGlideTime.exchange(-1); c >= 0) set(ids::glideTime, (float)c/12.7f); if (const int c = ccGlide.exchange(-1); c >= 0 && (c > 0) != (raw[P::Glide]->load() > .5f)) set(ids::glide, (float)c);
     if (const int t = learned.exchange(-100); t > -100) set(ids::transpose, (float)t);
+    if (const int now = playStep; now < recPlay || recording != wasRecording) { recNew = true; recPlay = now; wasRecording = recording; } else recPlay = now;       // undo takes back one recorded step, or one time round the pattern
     if (fifo.getNumReady() == 0) return; int a, b, c, d; fifo.prepareToRead(fifo.getNumReady(), a, b, c, d); std::vector<Rec> in; for (int i=0;i<b;i++) in.push_back(fifoData[(size_t)(a+i)]); for (int i=0;i<d;i++) in.push_back(fifoData[(size_t)(c+i)]); fifo.finishedRead(b+d);
-    edit([&](unit3p::SeqPattern& p) { for (auto& r : in) { if (r.type == 0) unit3p::SeqData::add(p, jlimit(0, p.length-1, r.step < 0 ? selected.load() : r.step), r.note); else if (r.type == 2) selected = (selected+1)%p.length;
-        else { auto& s = p.step[(size_t)jlimit(0, p.length-1, r.step)]; for (size_t i=0;i<unit3p::SEQ_NOTES;i++) if (s.note[i] == r.note) s.length[i] = (uint8_t)jlimit(1, p.length-jlimit(0, p.length-1, r.step), r.length); } } });
+    for (auto& r : in) { if (r.type == 0 && recNew) { recGroup = newGroup(); recNew = false; } if (r.type == 2) recNew = true;
+      edit([&](unit3p::SeqPattern& p) { if (r.type == 0) unit3p::SeqData::add(p, jlimit(0, p.length-1, r.step < 0 ? selected.load() : r.step), r.note); else if (r.type == 2) selected = (selected+1)%p.length;
+        else { auto& s = p.step[(size_t)jlimit(0, p.length-1, r.step)]; for (size_t i=0;i<unit3p::SEQ_NOTES;i++) if (s.note[i] == r.note) s.length[i] = (uint8_t)jlimit(1, p.length-jlimit(0, p.length-1, r.step), r.length); } }, recGroup); }
 }
 static std::vector<std::string> lockIds() { std::vector<std::string> v; for (int i=0;i<Unit3PProcessor::SOUND;i++) v.push_back(Unit3PProcessor::order()[i]); v.push_back("stepRate"); return v; }
 String Unit3PProcessor::sequenceText() const { return String(sequence().text(lockIds())); }
-void Unit3PProcessor::setSequence(const String& t) { unit3p::SeqData d; if (t.isNotEmpty() && !d.read(t.toStdString(), lockIds())) return; { const ScopedLock l(seqLock); seq = d; } seqVersion++; }
+void Unit3PProcessor::setSequence(const String& t) { unit3p::SeqData d; if (t.isNotEmpty() && !d.read(t.toStdString(), lockIds())) return; { const ScopedLock l(seqLock); for (size_t i=0;i<seq.pattern.size();i++) if (!(seq.pattern[i] == d.pattern[i])) history[i].changed({ seq.pattern[i], selected }, 0); seq = d; } seqVersion++; }     // a sound with its own steps can be undone too
 String Unit3PProcessor::lockName(int i) const { return i == SOUND ? String("Step Rate") : params[(size_t)i]->getName(64); }
 String Unit3PProcessor::lockText(int i, float v) const { return i == SOUND ? String(unit3p::seqRate(roundToInt(v*6)).name) : params[(size_t)i]->getText(v, 64); }
 int Unit3PProcessor::lockSteps(int i) const { if (i == SOUND) return 7; if (auto* c = dynamic_cast<AudioParameterChoice*>(params[(size_t)i])) return c->choices.size(); return 0; }
@@ -163,6 +169,6 @@ void Unit3PProcessor::getStateInformation(MemoryBlock& out) {
     presets.writeSelection(*xml); auto s = presets.capture(true); s->setAttribute("sequence", sequenceText()); xml->addChildElement(s.release()); copyXmlToBinary(*xml, out); }
 void Unit3PProcessor::setStateInformation(const void* data, int size) {
     if (auto xml = getXmlFromBinary(data, size)) if (xml->hasTagName("UNIT3PSTATE")) { editorScale = (float)xml->getDoubleAttribute("scale", 0); seqOpen = xml->getBoolAttribute("seqOpen"); modsOpen = xml->getBoolAttribute("modsOpen");
-        if (auto* s = xml->getChildByName("SOUND")) { setSequence({}); presets.apply(*s, true); } presets.readSelection(*xml); set(ids::lfoTrigger, 0); } }
+        if (auto* s = xml->getChildByName("SOUND")) { setSequence({}); presets.apply(*s, true); } { const ScopedLock l(seqLock); for (auto& h : history) h.clear(); } presets.readSelection(*xml); set(ids::lfoTrigger, 0); } }
 AudioProcessorEditor* Unit3PProcessor::createEditor() { return new Unit3PEditor(*this); }
 AudioProcessor* JUCE_CALLTYPE createPluginFilter() { return new Unit3PProcessor(); }

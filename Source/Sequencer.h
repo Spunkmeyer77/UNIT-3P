@@ -17,8 +17,20 @@ struct SeqStep {
     bool sounds() const { for (auto n : note) if (n >= 0) return true; return false; }
     bool locked() const { for (auto l : lock) if (l >= 0) return true; return false; }
     bool empty() const { return !sounds() && !locked() && chance == 100 && gate == 100; }
+    bool operator==(const SeqStep& o) const { return note == o.note && length == o.length && chance == o.chance && gate == o.gate && lock == o.lock; }
 };
-struct SeqPattern { int length = 16; std::array<SeqStep, SEQ_STEPS> step; bool empty() const { for (auto& s : step) if (!s.empty()) return false; return true; } };
+struct SeqPattern { int length = 16; std::array<SeqStep, SEQ_STEPS> step; bool empty() const { for (auto& s : step) if (!s.empty()) return false; return true; } bool operator==(const SeqPattern& o) const { return length == o.length && step == o.step; } };
+// Undo and redo of one pattern. Changes with the same group number, such as one mouse drag, count as one.
+class SeqHistory {
+public:
+    struct State { SeqPattern pattern; int selected = 0; };
+    void changed(State&& before, int group) { redo.clear(); if (group && group == last && !undo.empty()) return; last = group; undo.push_back(std::move(before)); if (undo.size() > 100) undo.erase(undo.begin()); }
+    bool can(bool forward) const { return !(forward ? redo : undo).empty(); }
+    bool step(bool forward, State& now) { auto& from = forward ? redo : undo; auto& to = forward ? undo : redo; if (from.empty()) return false; to.push_back(now); now = std::move(from.back()); from.pop_back(); last = 0; return true; }
+    void clear() { undo.clear(); redo.clear(); last = 0; }
+private:
+    std::vector<State> undo, redo; int last = 0;
+};
 struct SeqData {
     std::array<SeqPattern, SEQ_PATTERNS> pattern;
     bool empty() const { for (auto& p : pattern) if (!p.empty()) return false; return true; }
